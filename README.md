@@ -40,7 +40,7 @@ Incluye una **guía de ejercicios académica en LaTeX** que usa el simulador com
 - **122 cuerpos en el catálogo**: Sol, 8 planetas, 80 satélites (de la Luna y Fobos a las irregulares retrógradas de Júpiter, Saturno, Urano y Neptuno, Caronte, las lunas pequeñas de Plutón —Estigia, Nix, Cerbero, Hidra— y Disnomia), 5 planetas enanos IAU (Ceres, Plutón, Haumea, Makemake, Eris), 4 transneptunianos grandes (Orco, Quaoar, Gonggong, Sedna), 6 asteroides (Vesta, Palas, Higía, Juno, Eros, Bennu), 4 centauros (Quirón, Cariclo, Folo, Neso), 6 troyanos de Júpiter (Héctor, Agamenón, Aquiles, Patroclo, Néstor, Príamo) y 8 cometas (Halley, Encke, 67P, 19P, 81P, 9P, 103P, 29P).
 - **Cinturón de asteroides con elementos reales** (no decoración visual): 1 500 asteroides numerados del cinturón principal, cada uno con sus elementos osculantes `[a, e, i, Ω, ϖ, L]` de la **NASA/JPL Small-Body Database** (época JD 2461200.5, 2026-06-09), propagados con el mismo motor kepleriano. La distribución real reproduce los **huecos de Kirkwood** (resonancias con Júpiter cerca de 2.50 y 2.82 UA).
 - **Elementos reales también en lunas y cuerpos menores**: satélites desde vectores de estado NASA/JPL Horizons en J2000 (inclinaciones respecto a la eclíptica: lunas de Saturno ≈27°, de Urano ≈98°, Tritón ≈130°); planetas enanos, transneptunianos, asteroides y cometas desde la Small-Body Database.
-- **Arranca en la fecha actual** (antes en J2000) y la **fecha de la simulación se muestra siempre** en el HUD en español (p. ej. «📅 20 dic 2026 · 12:00 UTC»), actualizándose al correr o cambiar la velocidad.
+- **Arranca en la fecha actual** (antes en J2000) y la **fecha de la simulación se muestra siempre** en el HUD en español (p. ej. «📅 20 dic 2026 · 12:00 UTC»), actualizándose al correr o cambiar la velocidad. El HUD es **compacto** (máx. 360 px, ayuda en líneas cortas) y su detalle —escala, tamaños, ayuda y nota del modelo— se pliega con el botón **«?»**, dejando solo título y fecha; en móvil arranca plegado.
 - **Motor jerárquico** Sol → planetas → lunas (posiciones relativas al cuerpo padre).
 - **Rastros de trayectoria** con longitud limitada y desvanecimiento suave.
 - **Panel de datos** por cuerpo seleccionado: masa, radio, semieje mayor, excentricidad, inclinación, periodo, distancia al primario, velocidad orbital (vis-viva) y aceleración gravitatoria.
@@ -411,6 +411,8 @@ Deberías haber recibido una copia de la GNU General Public License junto con es
 ## 15. Agradecimientos
 
 Inspirado en la larga tradición de simuladores orbitales abiertos (NASA Eyes on the Solar System, Solar System Scope, Orbit Simulator de PhET) y construido con la idea de que **cualquier persona pueda extenderlo añadiendo una línea al catálogo**.
+
+La revisión y actualización de esta versión —revisión de código, ampliación del catálogo con datos NASA/JPL, cinturón de asteroides con elementos reales y las funciones 🔍 Localizar y 📅 Fecha— se realizó con apoyo de **Muse, asistente de IA de revisión**, bajo la dirección y criterio del autor.
 
 ## 16. Proyectos relacionados
 

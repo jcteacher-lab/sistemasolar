@@ -40,7 +40,7 @@ Incluye una **guía de ejercicios académica en LaTeX** que usa el simulador com
 - **122 cuerpos en el catálogo**: Sol, 8 planetas, 80 satélites (de la Luna y Fobos a las irregulares retrógradas de Júpiter, Saturno, Urano y Neptuno, Caronte, las lunas pequeñas de Plutón —Estigia, Nix, Cerbero, Hidra— y Disnomia), 5 planetas enanos IAU (Ceres, Plutón, Haumea, Makemake, Eris), 4 transneptunianos grandes (Orco, Quaoar, Gonggong, Sedna), 6 asteroides (Vesta, Palas, Higía, Juno, Eros, Bennu), 4 centauros (Quirón, Cariclo, Folo, Neso), 6 troyanos de Júpiter (Héctor, Agamenón, Aquiles, Patroclo, Néstor, Príamo) y 8 cometas (Halley, Encke, 67P, 19P, 81P, 9P, 103P, 29P).
 - **Cinturón de asteroides con elementos reales** (no decoración visual): 1 500 asteroides numerados del cinturón principal, cada uno con sus elementos osculantes `[a, e, i, Ω, ϖ, L]` de la **NASA/JPL Small-Body Database** (época JD 2461200.5, 2026-06-09), propagados con el mismo motor kepleriano. La distribución real reproduce los **huecos de Kirkwood** (resonancias con Júpiter cerca de 2.50 y 2.82 UA).
 - **Elementos reales también en lunas y cuerpos menores**: satélites desde vectores de estado NASA/JPL Horizons en J2000 (inclinaciones respecto a la eclíptica: lunas de Saturno ≈27°, de Urano ≈98°, Tritón ≈130°); planetas enanos, transneptunianos, asteroides y cometas desde la Small-Body Database.
-- **Arranca en la fecha actual** (antes en J2000).
+- **Arranca en la fecha actual** (antes en J2000) y la **fecha de la simulación se muestra siempre** en el HUD en español (p. ej. «📅 20 dic 2026 · 12:00 UTC»), actualizándose al correr o cambiar la velocidad.
 - **Motor jerárquico** Sol → planetas → lunas (posiciones relativas al cuerpo padre).
 - **Rastros de trayectoria** con longitud limitada y desvanecimiento suave.
 - **Panel de datos** por cuerpo seleccionado: masa, radio, semieje mayor, excentricidad, inclinación, periodo, distancia al primario, velocidad orbital (vis-viva) y aceleración gravitatoria.
@@ -48,7 +48,8 @@ Incluye una **guía de ejercicios académica en LaTeX** que usa el simulador com
 - **Inclinación de vista** ajustable (0°–80°) para apreciar la tridimensionalidad de las órbitas.
 - **Escala visible**: barra de escala dinámica y aviso de exageración de tamaños cuando se aplica.
 - **Modo escala real** para comparar tamaños verdaderos.
-- **Localizar y seguir un astro**: botón emergente **🔍 Localizar** (abajo a la derecha, tecla `L`) con buscador de los 122 cuerpos agrupados por tipo —también busca por cuerpo padre, p. ej. «saturno» lista sus lunas, y sin acentos—. Al elegir uno, la cámara lo centra con el zoom acorde a su órbita, queda resaltado con un anillo pulsante y el **seguimiento** lo mantiene centrado mientras corre la simulación; se sale con «✕ Dejar de seguir», «Vista general», arrastrando la vista o con `Esc`. El buscador incluye además **☄ Cinturón de asteroides**, que encuadra ~3.8 UA para ver el anillo completo.
+- **Localizar y seguir un astro**: botón emergente **🔍 Localizar** (arriba a la derecha, tecla `L`) con buscador de los 122 cuerpos agrupados por tipo —también busca por cuerpo padre, p. ej. «saturno» lista sus lunas, y sin acentos—. Al elegir uno, la cámara lo centra con el zoom acorde a su órbita, queda resaltado con un anillo pulsante y el **seguimiento** lo mantiene centrado mientras corre la simulación; se sale con «✕ Dejar de seguir», «Vista general», arrastrando la vista o con `Esc`. El buscador incluye además **☄ Cinturón de asteroides**, que encuadra ~3.8 UA para ver el anillo completo.
+- **Ir a una fecha específica**: botón **📅 Fecha** junto a 🔍 Localizar (arriba a la derecha, tecla `F`) con selector de día, **«Ir a esta fecha»** y atajo **«Hoy»**. Al saltar, los 122 cuerpos y el cinturón de 1 500 asteroides se pintan en su posición de ese día (misma aproximación kepleriana) y la simulación queda en **pausa** para verla con calma; con «▶ Reanudar» sigue corriendo desde ahí. Útil para un cumpleaños, una alineación o una fecha futura.
 - **Presets de cámara**: sistema completo (~70 UA; Eris ~95 UA, Gonggong ~90 y Sedna ~83 quedan fuera en su posición actual y se ven alejando el zoom), transneptunianos (50 UA, cinturón de Kuiper), interiores, Tierra–Luna.
 - **Sin dependencias**: HTML + CSS + JavaScript puro.
 - **Guía de ejercicios en LaTeX** con marco teórico de Kepler y gravitación universal.
@@ -126,7 +127,8 @@ sistemasolar/
 | `Espacio` | Pausar / reanudar |
 | `+` / `-` | Zoom in / zoom out al centro |
 | `L` | Abrir el buscador **🔍 Localizar** |
-| `Esc` | Cerrar el buscador / deseleccionar y dejar de seguir |
+| `F` | Abrir el selector **📅 Fecha** |
+| `Esc` | Cerrar buscador/fecha / deseleccionar y dejar de seguir |
 
 ### Botones de la interfaz
 
@@ -141,6 +143,7 @@ sistemasolar/
 - **Velocidad del tiempo** — de 0 a 400 días simulados por segundo real.
 - **Inclinación de vista** — de 0° (vista cenital) a 80° (casi lateral).
 - **🔍 Localizar** — buscador emergente de los 122 astros (agrupados por tipo, con filtro al escribir) + el cinturón; al hacer clic en uno lo centra, lo resalta y activa el seguimiento. Con el seguimiento activo aparece abajo la barra «🎯 Siguiendo: …» con **✕ Dejar de seguir** y **Vista general**.
+- **📅 Fecha** — selector emergente de día: **Ir a esta fecha** pinta todos los astros y el cinturón en su posición de ese día y deja la simulación en pausa; **Hoy** vuelve a la fecha actual. La fecha de la simulación se ve siempre en el HUD (arriba a la izquierda).
 - **Seguir selección** — la cámara se centra en el cuerpo elegido (también se activa sola al localizar un astro).
 - **Órbitas de lunas** — activa o desactiva las órbitas de los satélites.
 - **Cinturón de asteroides** — muestra u oculta la capa de 1 500 asteroides reales.
@@ -165,6 +168,7 @@ El archivo se divide en 11 secciones numeradas y comentadas:
 | 9. Interacción | Ratón, teclado y *picking*. |
 | 10. Controles | Vinculación de botones y sliders. |
 | 10b. Localizar y seguir | Buscador de astros, encuadre por tipo y seguimiento. |
+| 10c. Ir a una fecha | Selector de día, salto temporal y fecha visible en el HUD. |
 | 11. Arranque | `resize`, estrellas, primer frame. |
 
 ---
@@ -311,9 +315,9 @@ Sustituye cada `<<...>>` por tus datos.
 - [ ] **Cinturón de Kuiper** como capa de partículas (misma técnica que el cinturón principal).
 - [ ] **Anillos de Saturno** como geometría dedicada.
 - [ ] **Texturas** opcionales por planeta.
-- [ ] **Búsqueda** de cuerpos por nombre.
+- [x] **Búsqueda** de cuerpos por nombre (botón 🔍 Localizar).
 - [ ] **Persistencia** del estado de cámara en `localStorage`.
-- [ ] **Modo efemérides**: introducir una fecha y saltar a ella.
+- [x] **Modo efemérides**: introducir una fecha y saltar a ella (botón 📅 Fecha; fecha de simulación siempre visible).
 - [ ] **Versión en inglés** de la guía de ejercicios.
 
 ---

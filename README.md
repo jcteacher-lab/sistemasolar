@@ -6,7 +6,7 @@
 [![LaTeX](https://img.shields.io/badge/LaTeX-008080?logo=latex&logoColor=white)]()
 [![Sin dependencias](https://img.shields.io/badge/dependencias-ninguna-success)]()
 
-Simulador interactivo del Sistema Solar en un único archivo HTML. Renderiza planetas y lunas con **órbitas keplerianas reales** (elementos J2000), rastros de trayectoria, panel de datos físicos por cuerpo y control total de cámara (zoom, desplazamiento e inclinación). Diseñado para crecer: el motor ya soporta añadir asteroides, cometas o planetas enanos sin tocar el código de renderizado.
+Simulador interactivo del Sistema Solar en un único archivo HTML. Renderiza **122 cuerpos** —Sol, 8 planetas, 80 satélites, 5 planetas enanos, 4 objetos transneptunianos grandes, 6 asteroides, 4 centauros, 6 troyanos de Júpiter y 8 cometas— con **órbitas keplerianas reales** (elementos J2000), más el **cinturón de asteroides como aproximación física ligera**: 1 500 asteroides numerados reales con sus elementos orbitales de la NASA/JPL. Incluye rastros de trayectoria, panel de datos físicos por cuerpo y control total de cámara (zoom, desplazamiento e inclinación). Arranca en la **fecha actual**. Diseñado para crecer: el motor soporta añadir asteroides, cometas o planetas enanos sin tocar el código de renderizado.
 https://jcteacher-lab.github.io/sistemasolar/
 
 Incluye una **guía de ejercicios académica en LaTeX** que usa el simulador como laboratorio virtual para aplicar las leyes de Kepler y la gravitación universal.
@@ -37,14 +37,18 @@ Incluye una **guía de ejercicios académica en LaTeX** que usa el simulador com
 ## 1. Características
 
 - **Órbitas reales** basadas en elementos keplerianos J2000 (`a`, `e`, `i`, `Ω`, `ϖ`, `L`, `P`) resueltos con la ecuación de Kepler.
+- **122 cuerpos en el catálogo**: Sol, 8 planetas, 80 satélites (de la Luna y Fobos a las irregulares retrógradas de Júpiter, Saturno, Urano y Neptuno, Caronte, las lunas pequeñas de Plutón —Estigia, Nix, Cerbero, Hidra— y Disnomia), 5 planetas enanos IAU (Ceres, Plutón, Haumea, Makemake, Eris), 4 transneptunianos grandes (Orco, Quaoar, Gonggong, Sedna), 6 asteroides (Vesta, Palas, Higía, Juno, Eros, Bennu), 4 centauros (Quirón, Cariclo, Folo, Neso), 6 troyanos de Júpiter (Héctor, Agamenón, Aquiles, Patroclo, Néstor, Príamo) y 8 cometas (Halley, Encke, 67P, 19P, 81P, 9P, 103P, 29P).
+- **Cinturón de asteroides con elementos reales** (no decoración visual): 1 500 asteroides numerados del cinturón principal, cada uno con sus elementos osculantes `[a, e, i, Ω, ϖ, L]` de la **NASA/JPL Small-Body Database** (época JD 2461200.5, 2026-06-09), propagados con el mismo motor kepleriano. La distribución real reproduce los **huecos de Kirkwood** (resonancias con Júpiter cerca de 2.50 y 2.82 UA).
+- **Elementos reales también en lunas y cuerpos menores**: satélites desde vectores de estado NASA/JPL Horizons en J2000 (inclinaciones respecto a la eclíptica: lunas de Saturno ≈27°, de Urano ≈98°, Tritón ≈130°); planetas enanos, transneptunianos, asteroides y cometas desde la Small-Body Database.
+- **Arranca en la fecha actual** (antes en J2000).
 - **Motor jerárquico** Sol → planetas → lunas (posiciones relativas al cuerpo padre).
 - **Rastros de trayectoria** con longitud limitada y desvanecimiento suave.
 - **Panel de datos** por cuerpo seleccionado: masa, radio, semieje mayor, excentricidad, inclinación, periodo, distancia al primario, velocidad orbital (vis-viva) y aceleración gravitatoria.
-- **Zoom profundo** (×0.1 hasta ×60 000): desde Neptuno completo hasta la órbita de la Luna.
+- **Zoom profundo** (×0.03 hasta ×60 000): desde Eris/Sedna (alejando el zoom más allá del encuadre de ~70 UA) hasta la órbita de la Luna. En móvil, **pinza táctil** para zoom, arrastre con un dedo y **panel de datos inferior** sobre los controles.
 - **Inclinación de vista** ajustable (0°–80°) para apreciar la tridimensionalidad de las órbitas.
 - **Escala visible**: barra de escala dinámica y aviso de exageración de tamaños cuando se aplica.
 - **Modo escala real** para comparar tamaños verdaderos.
-- **Presets de cámara**: sistema completo, interiores, Tierra–Luna.
+- **Presets de cámara**: sistema completo (~70 UA; Eris ~95 UA, Gonggong ~90 y Sedna ~83 quedan fuera en su posición actual y se ven alejando el zoom), transneptunianos (50 UA, cinturón de Kuiper), interiores, Tierra–Luna.
 - **Sin dependencias**: HTML + CSS + JavaScript puro.
 - **Guía de ejercicios en LaTeX** con marco teórico de Kepler y gravitación universal.
 
@@ -106,6 +110,14 @@ sistemasolar/
 | Rueda del ratón | Zoom hacia el cursor |
 | Clic sobre un cuerpo | Seleccionar y ver sus datos |
 
+### Táctil (móvil/tableta)
+
+| Acción | Resultado |
+|---|---|
+| Arrastrar con un dedo | Desplazar la cámara |
+| Pinza con dos dedos | Zoom centrado entre ambos |
+| Toque sobre un cuerpo | Seleccionar y ver sus datos (panel inferior en móvil, sobre los controles) |
+
 ### Teclado
 
 | Tecla | Acción |
@@ -116,17 +128,20 @@ sistemasolar/
 
 ### Botones de la interfaz
 
-- **Sistema completo** — encuadra desde el Sol hasta Neptuno.
+- **Sistema completo** — encuadra ~70 UA (Eris, Gonggong y Sedna quedan fuera hoy; aleja el zoom para verlos).
+- **Transneptunianos** — encuadra 50 UA: cinturón de Kuiper (Plutón, Haumea, Makemake, Quaoar, Orco).
 - **Interiores** — Mercurio a Marte.
 - **Tierra–Luna** — zoom extremo al sistema Tierra–Luna con seguimiento activado.
 - **Pausa / Reanudar** — control del flujo temporal.
 - **Rastros** — muestra u oculta las trayectorias dibujadas.
-- **Órbitas** — muestra u oculta las elipses teóricas.
+- **Órbitas** — muestra u oculta las elipses de planetas y cuerpos mayores (las de lunas tienen su propia casilla, independiente).
 - **Escala real** — desactiva la exageración de tamaños.
 - **Velocidad del tiempo** — de 0 a 400 días simulados por segundo real.
 - **Inclinación de vista** — de 0° (vista cenital) a 80° (casi lateral).
 - **Seguir selección** — la cámara se centra en el cuerpo elegido.
 - **Órbitas de lunas** — activa o desactiva las órbitas de los satélites.
+- **Cinturón de asteroides** — muestra u oculta la capa de 1 500 asteroides reales.
+- **Etiquetas** — muestra u oculta los nombres; además se filtran según el zoom (planetas siempre; enanos/transneptunianos al acercar; asteroides/cometas más cerca; satélites en zoom profundo).
 
 ---
 
@@ -284,9 +299,12 @@ Sustituye cada `<<...>>` por tus datos.
 - [x] Principales lunas de Marte, Júpiter, Saturno, Urano y Neptuno.
 - [x] Rastros, panel de datos, zoom profundo, inclinación de vista.
 - [x] Guía de ejercicios académica en LaTeX (Kepler, gravitación, tablas, rúbrica).
-- [ ] **Cinturón de asteroides** (grupo de cuerpos con órbitas distribuidas).
-- [ ] **Cinturón de Kuiper** y planetas enanos (Ceres, Plutón, Eris, Makemake, Haumea).
-- [ ] **Cometas** con alta excentricidad e inclinación.
+- [x] **Cinturón de asteroides** con 1 500 elementos orbitales reales (NASA/JPL SBDB).
+- [x] **Planetas enanos y transneptunianos** (Ceres, Plutón, Eris, Makemake, Haumea, Orco, Quaoar, Gonggong, Sedna).
+- [x] **Cometas** con alta excentricidad e inclinación (Halley, Encke, 67P, 19P, 81P, 9P, 103P, 29P).
+- [x] **Más lunas menores** (80 satélites, incl. irregulares retrógradas y lunas pequeñas de Plutón), **centauros** (Quirón, Cariclo, Folo, Neso) y **troyanos de Júpiter** (Héctor, Agamenón, Aquiles, Patroclo, Néstor, Príamo), con elementos reales Horizons/SBDB.
+- [x] Arranque en fecha actual, pinza táctil, panel de datos en móvil, etiquetas según zoom.
+- [ ] **Cinturón de Kuiper** como capa de partículas (misma técnica que el cinturón principal).
 - [ ] **Anillos de Saturno** como geometría dedicada.
 - [ ] **Texturas** opcionales por planeta.
 - [ ] **Búsqueda** de cuerpos por nombre.
@@ -298,9 +316,12 @@ Sustituye cada `<<...>>` por tus datos.
 
 ## 10. Limitaciones conocidas
 
-- **Lunas simplificadas**: los elementos orbitales de los satélites son aproximados (valores promedio). No se modelan perturbaciones ni precesión.
+- **Modelo kepleriano sin perturbaciones ni precesión** (declarado en el HUD): aproximación didáctica, no efemérides. Las posiciones se degradan lejos de la época de los elementos.
+- **Cinturón**: muestra de 1 500 asteroides numerados (sesgada a objetos descubiertos/confirmados, no la población total); precisión tal como entrega la API (a a 0.001 UA, ángulos a 0.01°). Ceres/Palas/Juno/Vesta aparecen también como punto del cinturón además de su cuerpo del catálogo.
+- **Caronte y Disnomia**: Caronte usa la separación y el periodo del sistema Plutón–Caronte con la orientación de Horizons (el baricentro queda fuera del modelo); Disnomia no tiene efemérides en Horizons y su fase es aproximada.
+- **Masas estimadas**: Sedna, la mayoría de cometas, centauros, troyanos y lunas menores sin GM publicado no tienen medición directa de masa; se estimó con densidad supuesta por tipo/sistema (declarada en los comentarios del catálogo) y solo afecta al panel de datos. El radio de Disnomia tiene incertidumbre publicada.
 - **Escala de tamaños exagerada por defecto**: mínimo de 2.6 px para visibilidad. El HUD indica cuándo se aplica exageración.
-- **Cálculo en CPU con Canvas 2D**: apto para decenas de cuerpos; no optimizado para miles de asteroides simultáneos.
+- **Cálculo en CPU con Canvas 2D**: 122 cuerpos con órbita/rastro/etiqueta (etiquetas filtradas por zoom; satélites solo en zoom profundo) + 1 500 puntos del cinturón sin órbita, rastro ni etiqueta; fluido en equipos modestos.
 - **Sin física N-cuerpos**: cada cuerpo sigue su órbita kepleriana alrededor de su padre sin influencia de otros.
 
 ---
@@ -336,6 +357,8 @@ Este proyecto es software libre bajo GPL v3 y **todas las contribuciones son bie
 ## 12. Referencias
 
 - **Elementos orbitales planetarios (J2000)**: NASA JPL, *Approximate Positions of the Planets* — <https://ssd.jpl.nasa.gov/planets/approx_pos.html>
+- **Cinturón y cuerpos menores (elementos osculantes)**: NASA/JPL Small-Body Database (SBDB) — <https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html>
+- **Satélites (vectores de estado J2000)**: NASA/JPL Horizons — <https://ssd.jpl.nasa.gov/horizons/>
 - **Datos físicos de planetas y lunas**: NASA Planetary Fact Sheet — <https://nssdc.gsfc.nasa.gov/planetary/factsheet/>
 - **Parámetros gravitacionales estándar (GM)**: IAU 2015 Resolution B3.
 - **Ecuación de Kepler y órbitas elípticas**: Vallado, *Fundamentals of Astrodynamics*.

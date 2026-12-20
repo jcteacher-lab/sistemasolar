@@ -48,6 +48,7 @@ Incluye una **guía de ejercicios académica en LaTeX** que usa el simulador com
 - **Inclinación de vista** ajustable (0°–80°) para apreciar la tridimensionalidad de las órbitas.
 - **Escala visible**: barra de escala dinámica y aviso de exageración de tamaños cuando se aplica.
 - **Modo escala real** para comparar tamaños verdaderos.
+- **Localizar y seguir un astro**: botón emergente **🔍 Localizar** (abajo a la derecha, tecla `L`) con buscador de los 122 cuerpos agrupados por tipo —también busca por cuerpo padre, p. ej. «saturno» lista sus lunas, y sin acentos—. Al elegir uno, la cámara lo centra con el zoom acorde a su órbita, queda resaltado con un anillo pulsante y el **seguimiento** lo mantiene centrado mientras corre la simulación; se sale con «✕ Dejar de seguir», «Vista general», arrastrando la vista o con `Esc`. El buscador incluye además **☄ Cinturón de asteroides**, que encuadra ~3.8 UA para ver el anillo completo.
 - **Presets de cámara**: sistema completo (~70 UA; Eris ~95 UA, Gonggong ~90 y Sedna ~83 quedan fuera en su posición actual y se ven alejando el zoom), transneptunianos (50 UA, cinturón de Kuiper), interiores, Tierra–Luna.
 - **Sin dependencias**: HTML + CSS + JavaScript puro.
 - **Guía de ejercicios en LaTeX** con marco teórico de Kepler y gravitación universal.
@@ -124,7 +125,8 @@ sistemasolar/
 |---|---|
 | `Espacio` | Pausar / reanudar |
 | `+` / `-` | Zoom in / zoom out al centro |
-| `Esc` | Deseleccionar cuerpo |
+| `L` | Abrir el buscador **🔍 Localizar** |
+| `Esc` | Cerrar el buscador / deseleccionar y dejar de seguir |
 
 ### Botones de la interfaz
 
@@ -138,7 +140,8 @@ sistemasolar/
 - **Escala real** — desactiva la exageración de tamaños.
 - **Velocidad del tiempo** — de 0 a 400 días simulados por segundo real.
 - **Inclinación de vista** — de 0° (vista cenital) a 80° (casi lateral).
-- **Seguir selección** — la cámara se centra en el cuerpo elegido.
+- **🔍 Localizar** — buscador emergente de los 122 astros (agrupados por tipo, con filtro al escribir) + el cinturón; al hacer clic en uno lo centra, lo resalta y activa el seguimiento. Con el seguimiento activo aparece abajo la barra «🎯 Siguiendo: …» con **✕ Dejar de seguir** y **Vista general**.
+- **Seguir selección** — la cámara se centra en el cuerpo elegido (también se activa sola al localizar un astro).
 - **Órbitas de lunas** — activa o desactiva las órbitas de los satélites.
 - **Cinturón de asteroides** — muestra u oculta la capa de 1 500 asteroides reales.
 - **Etiquetas** — muestra u oculta los nombres; además se filtran según el zoom (planetas siempre; enanos/transneptunianos al acercar; asteroides/cometas más cerca; satélites en zoom profundo).
@@ -161,6 +164,7 @@ El archivo se divide en 11 secciones numeradas y comentadas:
 | 8. Panel de datos | Generación del HTML del panel. |
 | 9. Interacción | Ratón, teclado y *picking*. |
 | 10. Controles | Vinculación de botones y sliders. |
+| 10b. Localizar y seguir | Buscador de astros, encuadre por tipo y seguimiento. |
 | 11. Arranque | `resize`, estrellas, primer frame. |
 
 ---

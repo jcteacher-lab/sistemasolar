@@ -6,7 +6,7 @@
 [![LaTeX](https://img.shields.io/badge/LaTeX-008080?logo=latex&logoColor=white)]()
 [![Sin dependencias](https://img.shields.io/badge/dependencias-ninguna-success)]()
 
-Simulador interactivo del Sistema Solar en un único archivo HTML. Renderiza **122 cuerpos** —Sol, 8 planetas, 80 satélites, 5 planetas enanos, 4 objetos transneptunianos grandes, 6 asteroides, 4 centauros, 6 troyanos de Júpiter y 8 cometas— con **órbitas keplerianas reales** (elementos J2000), más el **cinturón de asteroides como aproximación física ligera**: 1 500 asteroides numerados reales con sus elementos orbitales de la NASA/JPL. Incluye rastros de trayectoria, panel de datos físicos por cuerpo y control total de cámara (zoom, desplazamiento e inclinación). Arranca en la **fecha actual**. Diseñado para crecer: el motor soporta añadir asteroides, cometas o planetas enanos sin tocar el código de renderizado.
+Simulador interactivo del Sistema Solar en un único archivo HTML. Renderiza **122 cuerpos** —Sol, 8 planetas, 80 satélites, 5 planetas enanos, 4 objetos transneptunianos grandes, 6 asteroides, 4 centauros, 6 troyanos de Júpiter y 8 cometas— con **órbitas keplerianas reales** (elementos J2000), más dos **cinturones como aproximación física ligera**: 1 500 asteroides numerados reales y 1 200 objetos clásicos del cinturón de Kuiper, con sus elementos orbitales de la NASA/JPL. Incluye rastros de trayectoria, panel de datos físicos por cuerpo y control total de cámara (zoom, desplazamiento e inclinación). Arranca en la **fecha actual**. Diseñado para crecer: el motor soporta añadir asteroides, cometas o planetas enanos sin tocar el código de renderizado.
 https://jcteacher-lab.github.io/sistemasolar/
 
 Incluye una **guía de ejercicios académica en LaTeX** que usa el simulador como laboratorio virtual para aplicar las leyes de Kepler y la gravitación universal.
@@ -21,16 +21,17 @@ Incluye una **guía de ejercicios académica en LaTeX** que usa el simulador com
 4. [Controles](#4-controles)
 5. [Arquitectura del código](#5-arquitectura-del-código)
 6. [Modelo físico](#6-modelo-físico)
-7. [Cómo añadir nuevos astros](#7-cómo-añadir-nuevos-astros)
-8. [Documentación académica](#8-documentación-académica)
-9. [Roadmap](#9-roadmap)
-10. [Limitaciones conocidas](#10-limitaciones-conocidas)
-11. [Contribuir](#11-contribuir)
-12. [Referencias](#12-referencias)
-13. [Autor](#13-autor)
-14. [Licencia](#14-licencia)
-15. [Agradecimientos](#15-agradecimientos)
-16. [Proyectos relacionados](#16-proyectos-relacionados)
+7. [Los cuerpos del simulador, explicados](#7-los-cuerpos-del-simulador-explicados)
+8. [Cómo añadir nuevos astros](#8-cómo-añadir-nuevos-astros)
+9. [Documentación académica](#9-documentación-académica)
+10. [Roadmap](#10-roadmap)
+11. [Limitaciones conocidas](#11-limitaciones-conocidas)
+12. [Contribuir](#12-contribuir)
+13. [Referencias](#13-referencias)
+14. [Autor](#14-autor)
+15. [Licencia](#15-licencia)
+16. [Agradecimientos](#16-agradecimientos)
+17. [Proyectos relacionados](#17-proyectos-relacionados)
 
 ---
 
@@ -39,6 +40,9 @@ Incluye una **guía de ejercicios académica en LaTeX** que usa el simulador com
 - **Órbitas reales** basadas en elementos keplerianos J2000 (`a`, `e`, `i`, `Ω`, `ϖ`, `L`, `P`) resueltos con la ecuación de Kepler.
 - **122 cuerpos en el catálogo**: Sol, 8 planetas, 80 satélites (de la Luna y Fobos a las irregulares retrógradas de Júpiter, Saturno, Urano y Neptuno, Caronte, las lunas pequeñas de Plutón —Estigia, Nix, Cerbero, Hidra— y Disnomia), 5 planetas enanos IAU (Ceres, Plutón, Haumea, Makemake, Eris), 4 transneptunianos grandes (Orco, Quaoar, Gonggong, Sedna), 6 asteroides (Vesta, Palas, Higía, Juno, Eros, Bennu), 4 centauros (Quirón, Cariclo, Folo, Neso), 6 troyanos de Júpiter (Héctor, Agamenón, Aquiles, Patroclo, Néstor, Príamo) y 8 cometas (Halley, Encke, 67P, 19P, 81P, 9P, 103P, 29P).
 - **Cinturón de asteroides con elementos reales** (no decoración visual): 1 500 asteroides numerados del cinturón principal, cada uno con sus elementos osculantes `[a, e, i, Ω, ϖ, L]` de la **NASA/JPL Small-Body Database** (época JD 2461200.5, 2026-06-09), propagados con el mismo motor kepleriano. La distribución real reproduce los **huecos de Kirkwood** (resonancias con Júpiter cerca de 2.50 y 2.82 UA).
+- **Cinturón de Kuiper con elementos reales**: 1 200 objetos transneptunianos **clásicos** (muestra al azar con semilla fija de los 3 308 con `a` entre 42 y 47.5 UA, `e < 0.30`, perihelio `> 36` UA e `i ≤ 35°` en la SBDB, `sb-class=TNO`), misma capa de puntos y motor kepleriano, en tono hielo azulado. Casilla propia para mostrarlo u ocultarlo y entrada **🧊 Cinturón de Kuiper** en el buscador que encuadra ~52 UA.
+- **Comparar planetas**: botón **🪐 Comparar planetas** (tecla `C`) con los 8 planetas lado a lado y **diámetros a escala entre sí** (nombre, diámetro en km y múltiplo de la Tierra), más los 5 planetas enanos a la misma escala. Pensado para clase: caben unos 11 Tierras en fila dentro de Júpiter.
+- **Eventos del año**: el panel 📅 Fecha lista los **equinoccios, solsticios y el perihelio/afelio terrestres** del año de la simulación, calculados desde la órbita kepleriana de la Tierra del propio modelo (longitud eclíptica geocéntrica del Sol con corrección de precesión; distancia Tierra–Sol mínima/máxima). Clic en un evento salta a esa fecha, y el HUD muestra siempre el **próximo evento**. Aproximación didáctica: en 2026 el modelo da el solsticio de diciembre el 21 dic 20:45 UTC (almanaque: 20:50).
 - **Elementos reales también en lunas y cuerpos menores**: satélites desde vectores de estado NASA/JPL Horizons en J2000 (inclinaciones respecto a la eclíptica: lunas de Saturno ≈27°, de Urano ≈98°, Tritón ≈130°); planetas enanos, transneptunianos, asteroides y cometas desde la Small-Body Database.
 - **Arranca en la fecha actual** (antes en J2000) y la **fecha de la simulación se muestra siempre** en el HUD en español (p. ej. «📅 20 dic 2026 · 12:00 UTC»), actualizándose al correr o cambiar la velocidad. El HUD es **compacto** (máx. 360 px, ayuda en líneas cortas) y su detalle —escala, tamaños, ayuda y nota del modelo— se pliega con el botón **«?»**, dejando solo título y fecha; en móvil arranca plegado.
 - **Motor jerárquico** Sol → planetas → lunas (posiciones relativas al cuerpo padre).
@@ -48,8 +52,9 @@ Incluye una **guía de ejercicios académica en LaTeX** que usa el simulador com
 - **Inclinación de vista** ajustable (0°–80°) para apreciar la tridimensionalidad de las órbitas.
 - **Escala visible**: barra de escala dinámica y aviso de exageración de tamaños cuando se aplica.
 - **Modo escala real** para comparar tamaños verdaderos.
-- **Localizar y seguir un astro**: botón emergente **🔍 Localizar** (arriba a la derecha, tecla `L`) con buscador de los 122 cuerpos agrupados por tipo —también busca por cuerpo padre, p. ej. «saturno» lista sus lunas, y sin acentos—. Al elegir uno, la cámara lo centra con el zoom acorde a su órbita, queda resaltado con un anillo pulsante y el **seguimiento** lo mantiene centrado mientras corre la simulación; se sale con «✕ Dejar de seguir», «Vista general», arrastrando la vista o con `Esc`. El buscador incluye además **☄ Cinturón de asteroides**, que encuadra ~3.8 UA para ver el anillo completo.
-- **Ir a una fecha específica**: botón **📅 Fecha** junto a 🔍 Localizar (arriba a la derecha, tecla `F`) con selector de día, **«Ir a esta fecha»** y atajo **«Hoy»**. Al saltar, los 122 cuerpos y el cinturón de 1 500 asteroides se pintan en su posición de ese día (misma aproximación kepleriana) y la simulación queda en **pausa** para verla con calma; con «▶ Reanudar» sigue corriendo desde ahí. Útil para un cumpleaños, una alineación o una fecha futura.
+- **Localizar y seguir un astro**: botón emergente **🔍 Localizar** (arriba a la derecha, tecla `L`) con buscador de los 122 cuerpos agrupados por tipo —también busca por cuerpo padre, p. ej. «saturno» lista sus lunas, y sin acentos—. Al elegir uno, la cámara lo centra con el zoom acorde a su órbita, queda resaltado con un anillo pulsante y el **seguimiento** lo mantiene centrado mientras corre la simulación; se sale con «✕ Dejar de seguir», «Vista general», arrastrando la vista o con `Esc`. El buscador incluye además **☄ Cinturón de asteroides** (encuadra ~3.8 UA) y **🧊 Cinturón de Kuiper** (encuadra ~52 UA) para ver cada anillo completo.
+- **Etiquetas de asteroides en otro color**: los asteroides con nombre (Vesta, Palas, Higía, Juno, Eros, Bennu) y los demás cuerpos menores —centauros, troyanos de Júpiter y cometas— llevan una **etiqueta ámbar con rombo ◆**, distinta de la etiqueta pálida sin fondo de los planetas, para distinguirlos de un vistazo. Aparecen al acercar el zoom (la vista completa no se satura), respetan la casilla **Etiquetas** y el cuerpo seleccionado siempre se nombra. Los 1 500 puntos del cinturón siguen sin etiqueta. La leyenda «◆ etiqueta ámbar: asteroide / cuerpo menor» está en el HUD y en el buscador 🔍 Localizar, donde esos cuerpos también van en ámbar con rombo.
+- **Ir a una fecha específica**: botón **📅 Fecha** junto a 🔍 Localizar (arriba a la derecha, tecla `F`) con selector de día, **«Ir a esta fecha»** y atajo **«Hoy»**. Al saltar, los 122 cuerpos y los dos cinturones (1 500 asteroides + 1 200 objetos de Kuiper) se pintan en su posición de ese día (misma aproximación kepleriana) y la simulación queda en **pausa** para verla con calma; con «▶ Reanudar» sigue corriendo desde ahí. Útil para un cumpleaños, una alineación o una fecha futura.
 - **Presets de cámara**: sistema completo (~70 UA; Eris ~95 UA, Gonggong ~90 y Sedna ~83 quedan fuera en su posición actual y se ven alejando el zoom), transneptunianos (50 UA, cinturón de Kuiper), interiores, Tierra–Luna.
 - **Sin dependencias**: HTML + CSS + JavaScript puro.
 - **Guía de ejercicios en LaTeX** con marco teórico de Kepler y gravitación universal.
@@ -127,8 +132,9 @@ sistemasolar/
 | `Espacio` | Pausar / reanudar |
 | `+` / `-` | Zoom in / zoom out al centro |
 | `L` | Abrir el buscador **🔍 Localizar** |
-| `F` | Abrir el selector **📅 Fecha** |
-| `Esc` | Cerrar buscador/fecha / deseleccionar y dejar de seguir |
+| `F` | Abrir el selector **📅 Fecha** (con los eventos del año) |
+| `C` | Abrir **🪐 Comparar planetas** |
+| `Esc` | Cerrar buscador/fecha/comparar / deseleccionar y dejar de seguir |
 
 ### Botones de la interfaz
 
@@ -143,11 +149,13 @@ sistemasolar/
 - **Velocidad del tiempo** — de 0 a 400 días simulados por segundo real.
 - **Inclinación de vista** — de 0° (vista cenital) a 80° (casi lateral).
 - **🔍 Localizar** — buscador emergente de los 122 astros (agrupados por tipo, con filtro al escribir) + el cinturón; al hacer clic en uno lo centra, lo resalta y activa el seguimiento. Con el seguimiento activo aparece abajo la barra «🎯 Siguiendo: …» con **✕ Dejar de seguir** y **Vista general**.
-- **📅 Fecha** — selector emergente de día: **Ir a esta fecha** pinta todos los astros y el cinturón en su posición de ese día y deja la simulación en pausa; **Hoy** vuelve a la fecha actual. La fecha de la simulación se ve siempre en el HUD (arriba a la izquierda).
+- **📅 Fecha** — selector emergente de día: **Ir a esta fecha** pinta todos los astros y los cinturones en su posición de ese día y deja la simulación en pausa; **Hoy** vuelve a la fecha actual. Incluye la lista de **eventos del año** (equinoccios, solsticios, perihelio/afelio terrestres; clic para saltar a cada uno, el próximo va resaltado). La fecha de la simulación y el próximo evento se ven siempre en el HUD (arriba a la izquierda).
+- **🪐 Comparar planetas** — panel con los 8 planetas a escala de diámetro y los planetas enanos a la misma escala (las distancias no están a escala).
 - **Seguir selección** — la cámara se centra en el cuerpo elegido (también se activa sola al localizar un astro).
 - **Órbitas de lunas** — activa o desactiva las órbitas de los satélites.
 - **Cinturón de asteroides** — muestra u oculta la capa de 1 500 asteroides reales.
-- **Etiquetas** — muestra u oculta los nombres; además se filtran según el zoom (planetas siempre; enanos/transneptunianos al acercar; asteroides/cometas más cerca; satélites en zoom profundo).
+- **Cinturón de Kuiper** — muestra u oculta la capa de 1 200 objetos clásicos reales (42–47.5 UA).
+- **Etiquetas** — muestra u oculta los nombres; además se filtran según el zoom (planetas siempre; enanos/transneptunianos al acercar; asteroides y demás cuerpos menores más cerca, con **etiqueta ámbar y rombo ◆** distinta de la de los planetas; satélites en zoom profundo). El cuerpo seleccionado siempre se nombra, aunque las etiquetas estén apagadas.
 
 ---
 
@@ -169,6 +177,7 @@ El archivo se divide en 11 secciones numeradas y comentadas:
 | 10. Controles | Vinculación de botones y sliders. |
 | 10b. Localizar y seguir | Buscador de astros, encuadre por tipo y seguimiento. |
 | 10c. Ir a una fecha | Selector de día, salto temporal y fecha visible en el HUD. |
+| 10d. Eventos y comparar | Equinoccios/solsticios/perihelio-afelio del modelo y comparación de tamaños. |
 | 11. Arranque | `resize`, estrellas, primer frame. |
 
 ---
@@ -196,7 +205,99 @@ Para cada cuerpo con elementos `(a, e, i, Ω, ϖ, L, P)` y tiempo `t` en días d
 
 ---
 
-## 7. Cómo añadir nuevos astros
+## 7. Los cuerpos del simulador, explicados
+
+El catálogo suma **122 cuerpos** con órbita, rastro, etiqueta y panel de datos propios, más **2 700 puntos** de los dos cinturones. Esta sección explica qué es cada grupo, qué cuerpos incluye y de dónde salen sus datos. Para ver cualquiera, usa el botón **🔍 Localizar** (tecla `L`): busca por nombre o por cuerpo padre.
+
+### El Sol
+
+La estrella central y raíz del motor jerárquico: todos los demás cuerpos orbitan alrededor de él (o de su planeta). Concentra el 99.86 % de la masa del Sistema Solar, por eso el modelo kepleriano —cada cuerpo sigue una elipse alrededor de su padre— es una buena aproximación didáctica.
+
+### Los 8 planetas
+
+Se dividen en **rocosos** (Mercurio, Venus, Tierra, Marte: pequeños, densos, cerca del Sol) y **gigantes** (Júpiter y Saturno, de gas; Urano y Neptuno, de hielo). Entre Marte y Júpiter está el cinturón de asteroides; más allá de Neptuno, el de Kuiper.
+
+| Planeta | Distancia al Sol (UA) | Año (días terrestres) | Radio (km) | Qué lo distingue |
+|---|---:|---:|---:|---|
+| Mercurio | 0.387 | 88 | 2 440 | El más pequeño y rápido; la órbita más excéntrica de los ocho |
+| Venus | 0.723 | 225 | 6 052 | Casi gemelo de la Tierra en tamaño; gira retrógrado y muy lento |
+| Tierra | 1.000 | 365.25 | 6 371 | El único con vida conocida; su Luna es desproporcionadamente grande |
+| Marte | 1.524 | 687 | 3 390 | El planeta rojo; tiene el volcán más alto (Monte Olimpo) |
+| Júpiter | 5.203 | 4 333 | 69 911 | El gigante: 11 Tierras de diámetro, 318 masas terrestres |
+| Saturno | 9.537 | 10 759 | 58 232 | Sus anillos de hielo; tan poco denso que flotaría en agua |
+| Urano | 19.189 | 30 685 | 25 362 | Gira «tumbado»: su eje está inclinado ≈98° |
+| Neptuno | 30.070 | 60 189 | 24 622 | El más lejano; los vientos más rápidos del Sistema Solar |
+
+Con el botón **🪐 Comparar planetas** (tecla `C`) se ven lado a lado con los diámetros a escala entre sí.
+
+### Planetas enanos (5)
+
+Cuerpos redondos por su propia gravedad que no «limpiaron» su órbita de otros objetos, según la definición de la IAU (2006). El simulador incluye los cinco reconocidos oficialmente:
+
+| Planeta enano | Distancia (UA) | Año | Dónde está |
+|---|---:|---:|---|
+| Ceres | 2.77 | 4.6 años | En el cinturón de asteroides; el mayor de sus cuerpos |
+| Plutón | 39.59 | 249 años | En el cinturón de Kuiper, en resonancia 3:2 con Neptuno |
+| Haumea | 43.06 | 283 años | Kuiper; gira tan rápido que tiene forma de balón de rugby |
+| Makemake | 45.57 | 308 años | Kuiper; superficie rojiza de metano helado |
+| Eris | 67.93 | 560 años | Disco disperso; su descubrimiento motivó reclasificar a Plutón |
+
+### Objetos transneptunianos grandes (4)
+
+Cuerpos helados más allá de Neptuno que aún no son planetas enanos oficiales, aunque varios probablemente lo sean: **Orco** (39.4 UA, también en resonancia 3:2, como un «anti-Plutón»), **Quaoar** (43.2 UA, con anillos propios), **Gonggong** (66.9 UA, órbita muy excéntrica) y **Sedna** (semieje de 543.7 UA y periodo de ≈12 700 años: hoy está a ≈83 UA, cerca de su perihelio, y se alejará hasta más de 900 UA; es de los objetos más distantes conocidos).
+
+### Cinturón de asteroides: 6 con nombre + 1 500 puntos
+
+Entre Marte y Júpiter (2.2–3.2 UA) orbitan millones de rocas, restos de un planeta que la gravedad de Júpiter no dejó formarse. El simulador dibuja **1 500 asteroides numerados reales** como capa de puntos —cada uno con sus elementos orbitales de la NASA/JPL— y seis de ellos además como cuerpos del catálogo con datos propios: **Vesta, Palas, Higía y Juno** (de los más grandes del cinturón) y dos cercanos a la Tierra, **Eros** y **Bennu** (este último, visitado por la misión OSIRIS-REx). Esos seis —y también los centauros, troyanos y cometas— se reconocen en el cielo por su **etiqueta ámbar con rombo ◆**, de otro color que la de los planetas; los 1 500 puntos del cinturón no llevan etiqueta. En la distribución real se notan los **huecos de Kirkwood**: zonas casi vacías cerca de 2.50 y 2.82 UA donde las resonancias con Júpiter expulsan a los asteroides.
+
+### Cinturón de Kuiper: 1 200 puntos
+
+Más allá de Neptuno (42–47.5 UA en esta muestra) se extiende un anillo de cuerpos helados, el «congelador» del Sistema Solar primitivo, de donde vienen muchos cometas de periodo corto. Se dibujan **1 200 objetos clásicos reales** con elementos de la NASA/JPL (sin plutinos ni objetos del disco disperso). Plutón, Haumea, Makemake, Orco y Quaoar viven dentro de este cinturón.
+
+### Centauros (4)
+
+Cuerpos con órbitas inestables entre Júpiter y Neptuno, a mitad de camino entre asteroide y cometa: **Quirón** (a veces muestra coma, como un cometa), **Cariclo** (el primero con anillos conocidos), **Folo** y **Neso**. Su vida en esa zona es corta a escala astronómica: los planetas gigantes acaban expulsándolos o empujándolos hacia el Sol.
+
+### Troyanos de Júpiter (6)
+
+Asteroides atrapados en los puntos de Lagrange L4 y L5 de Júpiter, 60° por delante y por detrás del planeta en su misma órbita. El simulador incluye **Héctor, Agamenón, Aquiles, Patroclo, Néstor y Príamo**, nombrados por héroes de la guerra de Troya.
+
+### Cometas (8)
+
+Núcleos de hielo y polvo en órbitas muy excéntricas; al acercarse al Sol subliman y forman la coma y las colas. Incluidos: **Halley** (periodo 76 años; vuelve en 2061), **Encke** (3.3 años, el periodo más corto conocido), **67P/Churyumov–Gerasimenko** (visitado por Rosetta), **19P/Borrelly, 81P/Wild 2, 9P/Tempel 1, 103P/Hartley 2** (todos visitados por sondas) y **29P/Schwassmann–Wachmann 1**, que estalla en erupciones periódicas lejos del Sol.
+
+### Satélites: 80 lunas
+
+Cada luna orbita alrededor de su planeta con elementos reales derivados de vectores de estado de NASA/JPL Horizons. Están las principales y muchas menores, incluidas irregulares retrógradas (capturadas, con órbitas inclinadas y en sentido contrario):
+
+| Cuerpo padre | Lunas | Cuáles |
+|---|---:|---|
+| Tierra | 1 | Luna |
+| Marte | 2 | Fobos, Deimos |
+| Júpiter | 18 | Ío, Europa, Ganímedes, Calisto (las galileanas), Amaltea, Metis, Adrastea, Tebe, Himalia, Elara, Pasífae, Sinope, Lisitea, Carme, Ananké, Leda, Calírroe, Temisto |
+| Saturno | 22 | Titán, Encélado, Rea, Jápeto, Mimas, Tetis, Dione, Hiperión, Febe, Pan, Atlas, Prometeo, Pandora, Epimeteo, Jano, Helene, Telesto, Calipso, Polideuces, Metone, Palene, Ante |
+| Urano | 19 | Miranda, Ariel, Umbriel, Titania, Oberón, Cordelia, Ofelia, Bianca, Crésida, Desdémona, Julieta, Porcia, Rosalinda, Belinda, Puck, Calibán, Sicorax, Próspero, Setebos |
+| Neptuno | 12 | Tritón (retrógrada, probablemente un objeto de Kuiper capturado), Proteo, Nereida, Náyade, Talasa, Despina, Galatea, Larisa, Hipocampo, Halimede, Sao, Neso |
+| Plutón | 5 | Caronte (tan grande que ambos giran en torno a un punto entre los dos), Estigia, Nix, Cerbero, Hidra |
+| Eris | 1 | Disnomia |
+
+Detalles que vale la pena buscar con 🔍 Localizar: **Europa** y **Encélado** esconden océanos bajo el hielo; **Titán** tiene atmósfera densa y lagos de metano; **Ío** es el cuerpo más volcánico conocido; las lunas de Urano orbitan casi perpendiculares a la eclíptica porque el planeta gira tumbado.
+
+### De dónde salen los datos: elementos reales NASA/JPL
+
+Ninguna posición está inventada ni puesta «a ojo»:
+
+- **Planetas**: elementos keplerianos J2000 de la NASA/JPL (*Approximate Positions of the Planets*).
+- **Lunas**: elementos osculantes eclípticos derivados de vectores de estado de **NASA/JPL Horizons** en J2000 (por eso las inclinaciones del panel son respecto a la eclíptica: Saturno ≈27°, Urano ≈98°, Tritón ≈130°).
+- **Enanos, transneptunianos, asteroides, centauros, troyanos, cometas y los dos cinturones**: elementos osculantes de la **NASA/JPL Small-Body Database** (los 1 500 asteroides con época JD 2461200.5, 2026-06-09; Kuiper y cometas con la época propia de cada solución), con la longitud media propagada a J2000.
+
+### Qué tan exacto es: una aproximación ligera, declarada
+
+El motor mueve cada cuerpo sobre una **elipse kepleriana fija** alrededor de su padre: sin perturbaciones entre cuerpos, sin precesión y sin física N-cuerpos. Es la aproximación correcta para enseñar —las posiciones son buenas cerca de la época de los elementos y se degradan lejos de ella— pero **no son efemérides** de precisión. Otras simplificaciones honestas: los tamaños se exageran por defecto para que se vean (hay modo **Escala real**); los cinturones son muestras de objetos descubiertos, no la población total; algunas masas menores sin medición directa se estimaron con densidad supuesta (solo afecta al panel de datos); Caronte se dibuja respecto a Plutón y la fase de Disnomia es aproximada. El detalle completo está en [Limitaciones conocidas](#11-limitaciones-conocidas).
+
+---
+
+## 8. Cómo añadir nuevos astros
 
 Añade entradas al array `CATALOG`:
 
@@ -234,7 +335,7 @@ Añade entradas al array `CATALOG`:
 
 ---
 
-## 8. Documentación académica
+## 9. Documentación académica
 
 El proyecto incluye una **guía de ejercicios académica en LaTeX** pensada para usar el simulador como laboratorio virtual en cursos de física, astronomía o mecánica celeste.
 
@@ -301,7 +402,7 @@ Sustituye cada `<<...>>` por tus datos.
 
 ---
 
-## 9. Roadmap
+## 10. Roadmap
 
 - [x] Planetas del Sistema Solar con elementos J2000 reales.
 - [x] Principales lunas de Marte, Júpiter, Saturno, Urano y Neptuno.
@@ -312,7 +413,8 @@ Sustituye cada `<<...>>` por tus datos.
 - [x] **Cometas** con alta excentricidad e inclinación (Halley, Encke, 67P, 19P, 81P, 9P, 103P, 29P).
 - [x] **Más lunas menores** (80 satélites, incl. irregulares retrógradas y lunas pequeñas de Plutón), **centauros** (Quirón, Cariclo, Folo, Neso) y **troyanos de Júpiter** (Héctor, Agamenón, Aquiles, Patroclo, Néstor, Príamo), con elementos reales Horizons/SBDB.
 - [x] Arranque en fecha actual, pinza táctil, panel de datos en móvil, etiquetas según zoom.
-- [ ] **Cinturón de Kuiper** como capa de partículas (misma técnica que el cinturón principal).
+- [x] **Cinturón de Kuiper** como capa de puntos con elementos reales (1 200 objetos clásicos SBDB).
+- [x] **Comparar planetas** a escala de diámetro y **eventos del año** (equinoccios, solsticios, perihelio/afelio) en el panel de fecha.
 - [ ] **Anillos de Saturno** como geometría dedicada.
 - [ ] **Texturas** opcionales por planeta.
 - [x] **Búsqueda** de cuerpos por nombre (botón 🔍 Localizar).
@@ -322,19 +424,20 @@ Sustituye cada `<<...>>` por tus datos.
 
 ---
 
-## 10. Limitaciones conocidas
+## 11. Limitaciones conocidas
 
 - **Modelo kepleriano sin perturbaciones ni precesión** (declarado en el HUD): aproximación didáctica, no efemérides. Las posiciones se degradan lejos de la época de los elementos.
-- **Cinturón**: muestra de 1 500 asteroides numerados (sesgada a objetos descubiertos/confirmados, no la población total); precisión tal como entrega la API (a a 0.001 UA, ángulos a 0.01°). Ceres/Palas/Juno/Vesta aparecen también como punto del cinturón además de su cuerpo del catálogo.
+- **Cinturones**: muestras de 1 500 asteroides numerados y 1 200 objetos clásicos de Kuiper (sesgadas a objetos descubiertos/confirmados, no la población total; la de Kuiper excluye plutinos y disco disperso por criterio); precisión tal como entrega la API (a a 0.001 UA, ángulos a 0.01°; en Kuiper la época es la propia de cada solución SBDB). Ceres/Palas/Juno/Vesta aparecen también como punto del cinturón además de su cuerpo del catálogo.
+- **Eventos**: fechas calculadas del modelo kepleriano con corrección de precesión; pueden diferir minutos u horas del almanaque (sin perturbaciones ni nutación).
 - **Caronte y Disnomia**: Caronte usa la separación y el periodo del sistema Plutón–Caronte con la orientación de Horizons (el baricentro queda fuera del modelo); Disnomia no tiene efemérides en Horizons y su fase es aproximada.
 - **Masas estimadas**: Sedna, la mayoría de cometas, centauros, troyanos y lunas menores sin GM publicado no tienen medición directa de masa; se estimó con densidad supuesta por tipo/sistema (declarada en los comentarios del catálogo) y solo afecta al panel de datos. El radio de Disnomia tiene incertidumbre publicada.
 - **Escala de tamaños exagerada por defecto**: mínimo de 2.6 px para visibilidad. El HUD indica cuándo se aplica exageración.
-- **Cálculo en CPU con Canvas 2D**: 122 cuerpos con órbita/rastro/etiqueta (etiquetas filtradas por zoom; satélites solo en zoom profundo) + 1 500 puntos del cinturón sin órbita, rastro ni etiqueta; fluido en equipos modestos.
+- **Cálculo en CPU con Canvas 2D**: 122 cuerpos con órbita/rastro/etiqueta (etiquetas filtradas por zoom; satélites solo en zoom profundo) + 2 700 puntos de los cinturones sin órbita, rastro ni etiqueta; fluido en equipos modestos.
 - **Sin física N-cuerpos**: cada cuerpo sigue su órbita kepleriana alrededor de su padre sin influencia de otros.
 
 ---
 
-## 11. Contribuir
+## 12. Contribuir
 
 Este proyecto es software libre bajo GPL v3 y **todas las contribuciones son bienvenidas**.
 
@@ -362,7 +465,7 @@ Este proyecto es software libre bajo GPL v3 y **todas las contribuciones son bie
 
 ---
 
-## 12. Referencias
+## 13. Referencias
 
 - **Elementos orbitales planetarios (J2000)**: NASA JPL, *Approximate Positions of the Planets* — <https://ssd.jpl.nasa.gov/planets/approx_pos.html>
 - **Cinturón y cuerpos menores (elementos osculantes)**: NASA/JPL Small-Body Database (SBDB) — <https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html>
@@ -373,13 +476,13 @@ Este proyecto es software libre bajo GPL v3 y **todas las contribuciones son bie
 
 ---
 
-## 13. Autor
+## 14. Autor
 
 **MTI. Juan Carlos Santiago Sánchez**
 - GitHub: [@jcteacher-lab](https://github.com/jcteacher-lab)
 - Correo: juancarlos.santiago.cb161@dgeti.sems.gob.mx
 
-## 14. Licencia
+## 15. Licencia
 
 **Simulador del Sistema Solar**
 
@@ -408,13 +511,13 @@ Deberías haber recibido una copia de la GNU General Public License junto con es
 
 ---
 
-## 15. Agradecimientos
+## 16. Agradecimientos
 
 Inspirado en la larga tradición de simuladores orbitales abiertos (NASA Eyes on the Solar System, Solar System Scope, Orbit Simulator de PhET) y construido con la idea de que **cualquier persona pueda extenderlo añadiendo una línea al catálogo**.
 
-La revisión y actualización de esta versión —revisión de código, ampliación del catálogo con datos NASA/JPL, cinturón de asteroides con elementos reales y las funciones 🔍 Localizar y 📅 Fecha— se realizó con apoyo de **Muse, asistente de IA de revisión**, bajo la dirección y criterio del autor.
+La revisión y actualización de esta versión —revisión de código, ampliación del catálogo con datos NASA/JPL, cinturones de asteroides y de Kuiper con elementos reales y las funciones 🔍 Localizar, 📅 Fecha, comparar planetas y eventos del año— se realizó con apoyo de **Muse, asistente de IA de revisión**, bajo la dirección y criterio del autor.
 
-## 16. Proyectos relacionados
+## 17. Proyectos relacionados
 
 - [Simulador de Tiro Parabólico](https://jcteacher-lab.github.io/tiroparabolico) —
   Simulador educativo de movimiento de proyectiles con Canvas 2D.

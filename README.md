@@ -41,6 +41,7 @@ Incluye una **guía de ejercicios académica en LaTeX** que usa el simulador com
 - **122 cuerpos en el catálogo**: Sol, 8 planetas, 80 satélites (de la Luna y Fobos a las irregulares retrógradas de Júpiter, Saturno, Urano y Neptuno, Caronte, las lunas pequeñas de Plutón —Estigia, Nix, Cerbero, Hidra— y Disnomia), 5 planetas enanos IAU (Ceres, Plutón, Haumea, Makemake, Eris), 4 transneptunianos grandes (Orco, Quaoar, Gonggong, Sedna), 6 asteroides (Vesta, Palas, Higía, Juno, Eros, Bennu), 4 centauros (Quirón, Cariclo, Folo, Neso), 6 troyanos de Júpiter (Héctor, Agamenón, Aquiles, Patroclo, Néstor, Príamo) y 8 cometas (Halley, Encke, 67P, 19P, 81P, 9P, 103P, 29P).
 - **Cinturón de asteroides con elementos reales** (no decoración visual): 1 500 asteroides numerados del cinturón principal, cada uno con sus elementos osculantes `[a, e, i, Ω, ϖ, L]` de la **NASA/JPL Small-Body Database** (época JD 2461200.5, 2026-06-09), propagados con el mismo motor kepleriano. La distribución real reproduce los **huecos de Kirkwood** (resonancias con Júpiter cerca de 2.50 y 2.82 UA).
 - **Cinturón de Kuiper con elementos reales**: 1 200 objetos transneptunianos **clásicos** (muestra al azar con semilla fija de los 3 308 con `a` entre 42 y 47.5 UA, `e < 0.30`, perihelio `> 36` UA e `i ≤ 35°` en la SBDB, `sb-class=TNO`), misma capa de puntos y motor kepleriano, en tono hielo azulado. Casilla propia para mostrarlo u ocultarlo y entrada **🧊 Cinturón de Kuiper** en el buscador que encuadra ~52 UA.
+- **Anillos planetarios con aproximación real** (no un dibujo fijo): los cuatro gigantes tienen anillos de **partículas keplerianas** —Saturno 2 635, Júpiter 720, Urano 920, Neptuno 630— cada una con periodo `P = 2π√(r³/GM)` según su distancia real al centro, así el borde interno gira más rápido que el externo (en Saturno: borde interno del anillo B ≈7.9 h, borde externo del A ≈14.3 h). Bandas con **radios reales en km** y densidad según su profundidad óptica aproximada (Saturno D/C/B/división de Cassini/A/F, con Cassini casi vacía; Júpiter halo/principal/Amaltea/Tebe; los anillos estrechos de Urano con ε dominante; Galle/Le Verrier/Lassell/Arago/Adams en Neptuno), en el **plano ecuatorial** de cada planeta con su inclinación axial real (Saturno 26.7°, Júpiter 3.1°, Urano 97.8°, Neptuno 28.3°), mitad trasera tras el disco y mitad delantera sobre él, con **sombra cilíndrica del planeta** sobre el anillo. Casilla **Anillos planetarios** y entradas **💍 Anillos de…** en 🔍 Localizar que encuadran cada sistema de cerca. Como el simulador es un mapa cenital, desde arriba los anillos se ven abiertos; con el control **Inclinación de vista** se aprecia la elipse.
 - **Comparar planetas**: botón **🪐 Comparar planetas** (tecla `C`) con los 8 planetas lado a lado y **diámetros a escala entre sí** (nombre, diámetro en km y múltiplo de la Tierra), más los 5 planetas enanos a la misma escala. Pensado para clase: caben unos 11 Tierras en fila dentro de Júpiter.
 - **Eventos del año**: el panel 📅 Fecha lista los **equinoccios, solsticios y el perihelio/afelio terrestres** del año de la simulación, calculados desde la órbita kepleriana de la Tierra del propio modelo (longitud eclíptica geocéntrica del Sol con corrección de precesión; distancia Tierra–Sol mínima/máxima). Clic en un evento salta a esa fecha, y el HUD muestra siempre el **próximo evento**. Aproximación didáctica: en 2026 el modelo da el solsticio de diciembre el 21 dic 20:45 UTC (almanaque: 20:50).
 - **Elementos reales también en lunas y cuerpos menores**: satélites desde vectores de estado NASA/JPL Horizons en J2000 (inclinaciones respecto a la eclíptica: lunas de Saturno ≈27°, de Urano ≈98°, Tritón ≈130°); planetas enanos, transneptunianos, asteroides y cometas desde la Small-Body Database.
@@ -155,6 +156,7 @@ sistemasolar/
 - **Órbitas de lunas** — activa o desactiva las órbitas de los satélites.
 - **Cinturón de asteroides** — muestra u oculta la capa de 1 500 asteroides reales.
 - **Cinturón de Kuiper** — muestra u oculta la capa de 1 200 objetos clásicos reales (42–47.5 UA).
+- **Anillos planetarios** — muestra u oculta los anillos de partículas de los cuatro gigantes (se resuelven al acercar el zoom; en 🔍 Localizar, «💍 Anillos de Saturno» los encuadra de cerca).
 - **Etiquetas** — muestra u oculta los nombres; además se filtran según el zoom (planetas siempre; enanos/transneptunianos al acercar; asteroides y demás cuerpos menores más cerca, con **etiqueta ámbar y rombo ◆** distinta de la de los planetas; satélites en zoom profundo). El cuerpo seleccionado siempre se nombra, aunque las etiquetas estén apagadas.
 
 ---
@@ -415,7 +417,7 @@ Sustituye cada `<<...>>` por tus datos.
 - [x] Arranque en fecha actual, pinza táctil, panel de datos en móvil, etiquetas según zoom.
 - [x] **Cinturón de Kuiper** como capa de puntos con elementos reales (1 200 objetos clásicos SBDB).
 - [x] **Comparar planetas** a escala de diámetro y **eventos del año** (equinoccios, solsticios, perihelio/afelio) en el panel de fecha.
-- [ ] **Anillos de Saturno** como geometría dedicada.
+- [x] **Anillos planetarios** de los cuatro gigantes como partículas keplerianas por bandas reales.
 - [ ] **Texturas** opcionales por planeta.
 - [x] **Búsqueda** de cuerpos por nombre (botón 🔍 Localizar).
 - [ ] **Persistencia** del estado de cámara en `localStorage`.
@@ -432,7 +434,8 @@ Sustituye cada `<<...>>` por tus datos.
 - **Caronte y Disnomia**: Caronte usa la separación y el periodo del sistema Plutón–Caronte con la orientación de Horizons (el baricentro queda fuera del modelo); Disnomia no tiene efemérides en Horizons y su fase es aproximada.
 - **Masas estimadas**: Sedna, la mayoría de cometas, centauros, troyanos y lunas menores sin GM publicado no tienen medición directa de masa; se estimó con densidad supuesta por tipo/sistema (declarada en los comentarios del catálogo) y solo afecta al panel de datos. El radio de Disnomia tiene incertidumbre publicada.
 - **Escala de tamaños exagerada por defecto**: mínimo de 2.6 px para visibilidad. El HUD indica cuándo se aplica exageración.
-- **Cálculo en CPU con Canvas 2D**: 122 cuerpos con órbita/rastro/etiqueta (etiquetas filtradas por zoom; satélites solo en zoom profundo) + 2 700 puntos de los cinturones sin órbita, rastro ni etiqueta; fluido en equipos modestos.
+- **Cálculo en CPU con Canvas 2D**: 122 cuerpos con órbita/rastro/etiqueta (etiquetas filtradas por zoom; satélites solo en zoom profundo) + 2 700 puntos de los cinturones y 4 905 partículas de anillos sin órbita, rastro ni etiqueta (los anillos solo se calculan cuando el planeta está en pantalla y el anillo se resuelve); fluido en equipos modestos.
+- **Anillos**: aproximación ligera —partículas en órbitas circulares keplerianas por bandas de radios reales, sin colisiones, resonancias de borde ni estructura fina (sin anillo E/Febe de Saturno ni arcos longitudinales de Adams); la densidad por banda sigue la profundidad óptica aproximada, no un conteo real de partículas. Los radios se miden en radios planetarios sobre el disco dibujado: con «Escala real» es la escala verdadera y con el disco mínimo exagerado el anillo se exagera en la misma proporción.
 - **Sin física N-cuerpos**: cada cuerpo sigue su órbita kepleriana alrededor de su padre sin influencia de otros.
 
 ---
@@ -458,7 +461,7 @@ Este proyecto es software libre bajo GPL v3 y **todas las contribuciones son bie
 ### Ideas especialmente buscadas
 
 - Catálogo completo de asteroides del cinturón principal.
-- Modelo de anillos para Saturno.
+- Anillos difusos (E de Saturno, Febe) y arcos de Adams con estructura longitudinal.
 - Cálculo de perturbaciones de Júpiter sobre los asteroides.
 - Migración del render a WebGL.
 - Traducción de la guía al inglés, francés o portugués.
@@ -515,7 +518,7 @@ Deberías haber recibido una copia de la GNU General Public License junto con es
 
 Inspirado en la larga tradición de simuladores orbitales abiertos (NASA Eyes on the Solar System, Solar System Scope, Orbit Simulator de PhET) y construido con la idea de que **cualquier persona pueda extenderlo añadiendo una línea al catálogo**.
 
-La revisión y actualización de esta versión —revisión de código, ampliación del catálogo con datos NASA/JPL, cinturones de asteroides y de Kuiper con elementos reales y las funciones 🔍 Localizar, 📅 Fecha, comparar planetas y eventos del año— se realizó con apoyo de **Muse, asistente de IA de revisión**, bajo la dirección y criterio del autor.
+La revisión y actualización de esta versión —revisión de código, ampliación del catálogo con datos NASA/JPL, cinturones de asteroides y de Kuiper con elementos reales, anillos planetarios de partículas keplerianas y las funciones 🔍 Localizar, 📅 Fecha, comparar planetas y eventos del año— se realizó con apoyo de **Muse, asistente de IA de revisión**, bajo la dirección y criterio del autor.
 
 ## 17. Proyectos relacionados
 

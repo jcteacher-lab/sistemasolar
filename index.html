@@ -233,6 +233,7 @@
     <label class="chk"><input type="checkbox" id="chk-moons" checked> Órbitas de lunas</label>
     <label class="chk"><input type="checkbox" id="chk-belt" checked> Cinturón de asteroides</label>
     <label class="chk"><input type="checkbox" id="chk-kuiper" checked> Cinturón de Kuiper</label>
+    <label class="chk"><input type="checkbox" id="chk-rings" checked> Anillos planetarios</label>
     <label class="chk"><input type="checkbox" id="chk-labels" checked> Etiquetas</label>
   </div>
 </div>
@@ -1557,6 +1558,114 @@ function drawRoundRectPath(x, y, w, h, r){
   ctx.closePath();
 }
 
+
+/* ---------------- ANILLOS PLANETARIOS (aproximación real) ------------
+   No es un dibujo fijo: cada partícula orbita el planeta con periodo
+   kepleriano P = 2π√(r³/GM) según su distancia real al centro, así el
+   borde interno gira más rápido que el externo (cizallamiento real).
+   Bandas con radios reales en km desde el centro y densidad según la
+   profundidad óptica aproximada de cada anillo (B de Saturno denso,
+   Cassini casi vacío, etc.). El plano es el ecuatorial de cada planeta,
+   con la inclinación/nodo de sus lunas regulares respecto a la
+   eclíptica (Saturno ≈27°, Urano ≈98°: por eso se ve «de canto»
+   rodando). Sombra cilíndrica del planeta sobre el anillo incluida.
+   Escala: los radios se miden en radios planetarios sobre el disco
+   dibujado; con «Escala real» es la escala verdadera, y con el disco
+   mínimo exagerado el anillo se exagera en la misma proporción,
+   conservando las proporciones reales planeta/anillo. */
+const RINGS = [
+  { id:'saturn', inc:26.73, om:169.5, bands:[
+    { name:'D', r0:66900,  r1:74510,  n:120,  a:.16, c:'210,200,180' },
+    { name:'C', r0:74658,  r1:92000,  n:420,  a:.30, c:'216,206,188' },
+    { name:'B', r0:92000,  r1:117580, n:1250, a:.85, c:'238,228,205' },
+    { name:'Cassini', r0:117580, r1:122170, n:35, a:.18, c:'200,192,175' },
+    { name:'A', r0:122170, r1:136775, n:720,  a:.62, c:'230,220,198' },
+    { name:'F', r0:140000, r1:140360, n:90,   a:.55, c:'225,218,200' },
+  ]},
+  { id:'jupiter', inc:3.13, om:100.5, bands:[
+    { name:'halo', r0:92000, r1:122500, n:180, a:.10, c:'205,190,165' },
+    { name:'principal', r0:122500, r1:129000, n:320, a:.28, c:'215,200,175' },
+    { name:'Amaltea', r0:129000, r1:182000, n:140, a:.08, c:'205,190,165' },
+    { name:'Tebe', r0:182000, r1:226000, n:80, a:.06, c:'205,190,165' },
+  ]},
+  { id:'uranus', inc:97.77, om:167.6, bands:[
+    { name:'6/5/4', r0:41700, r1:42700, n:120, a:.35, c:'190,225,228' },
+    { name:'α/β', r0:44600, r1:45800, n:200, a:.45, c:'198,232,235' },
+    { name:'η/γ/δ', r0:47000, r1:48500, n:220, a:.40, c:'190,225,228' },
+    { name:'λ', r0:49900, r1:50150, n:80, a:.30, c:'198,232,235' },
+    { name:'ε', r0:51000, r1:51300, n:300, a:.75, c:'215,242,245' },
+  ]},
+  { id:'neptune', inc:28.32, om:48.2, bands:[
+    { name:'Galle', r0:40900, r1:42900, n:110, a:.22, c:'170,190,240' },
+    { name:'Le Verrier', r0:53000, r1:53400, n:130, a:.40, c:'180,200,245' },
+    { name:'Lassell/Arago', r0:53400, r1:57500, n:170, a:.16, c:'170,190,240' },
+    { name:'Adams', r0:62800, r1:63100, n:220, a:.50, c:'195,212,250' },
+  ]},
+];
+let showRings = true;
+/* RNG con semilla: las partículas no saltan entre recargas */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+for (const sys of RINGS){
+  const rnd = mulberry32(sys.id.length * 7919 + 104729);
+  sys.parts = [];
+  for (const band of sys.bands){
+    for (let k = 0; k < band.n; k++){
+      /* densidad ∝ 1/r dentro de la banda (área anular) */
+      const u = rnd();
+      const rKm = Math.sqrt(band.r0*band.r0 + u*(band.r1*band.r1 - band.r0*band.r0));
+      sys.parts.push({ rKm, th0: rnd()*2*Math.PI, band });
+    }
+  }
+  const O = sys.om*DEG, inc = sys.inc*DEG;
+  sys.e1 = { x:Math.cos(O), y:Math.sin(O), z:0 };
+  sys.e2 = { x:-Math.sin(O)*Math.cos(inc), y:Math.cos(O)*Math.cos(inc), z:Math.sin(inc) };
+}
+function drawRings(front){
+  if (!showRings) return;
+  for (const sys of RINGS){
+    const b = byId[sys.id];
+    if (!b) continue;
+    const p = project(b.pos);
+    const truePx = b.radius / AU_KM * pxPerAU;
+    const rPx = trueScale ? Math.max(truePx, 0.45) : Math.max(truePx, MIN_R);
+    const outerPx = rPx * (sys.bands[sys.bands.length-1].r1 / b.radius);
+    if (outerPx < 9) continue;                       // aún no se resuelve
+    if (p.sx < -outerPx-10 || p.sx > W+outerPx+10 ||
+        p.sy < -outerPx-10 || p.sy > H+outerPx+10) continue;
+    const scalePxPerKm = rPx / b.radius;
+    const depthP = (b.pos.y - cam.y)*sinT + b.pos.z*cosT;
+    /* dirección al Sol (está en el origen) para la sombra del planeta */
+    const dSun = Math.hypot(b.pos.x, b.pos.y, b.pos.z) || 1;
+    const sunDir = { x:-b.pos.x/dSun, y:-b.pos.y/dSun, z:-b.pos.z/dSun };
+    const size = outerPx > 220 ? 1.9 : outerPx > 90 ? 1.5 : 1.15;
+    let lastStyle = '';
+    for (const pt of sys.parts){
+      const rM = pt.rKm * 1000;
+      const periodDays = 2*Math.PI*Math.sqrt(rM*rM*rM / b.gm) / 86400;
+      const th = pt.th0 + 2*Math.PI * simDays / periodDays;
+      const ct = Math.cos(th) * pt.rKm, st = Math.sin(th) * pt.rKm;
+      const off = {  // km, en coordenadas eclípticas
+        x: ct*sys.e1.x + st*sys.e2.x,
+        y: ct*sys.e1.y + st*sys.e2.y,
+        z: ct*sys.e1.z + st*sys.e2.z };
+      const depth = depthP + (off.y/AU_KM)*sinT + (off.z/AU_KM)*cosT;
+      if ((depth > depthP) !== front) continue;      // mitad trasera/delantera
+      const sx = p.sx + off.x * scalePxPerKm;
+      const sy = p.sy + (off.y*cosT - off.z*sinT) * scalePxPerKm;
+      /* sombra cilíndrica: detrás del planeta respecto al Sol */
+      const along = off.x*sunDir.x + off.y*sunDir.y + off.z*sunDir.z;
+      let alpha = pt.band.a;
+      if (along < 0){
+        const perp2 = pt.rKm*pt.rKm - along*along;
+        if (perp2 < b.radius*b.radius) alpha *= 0.18;
+      }
+      const style = `rgba(${pt.band.c},${alpha.toFixed(3)})`;
+      if (style !== lastStyle){ ctx.fillStyle = style; lastStyle = style; }
+      ctx.fillRect(sx - size/2, sy - size/2, size, size);
+    }
+  }
+}
+
 function drawBodies(){
   /* Orden por profundidad aproximada */
   const order = bodies.slice().sort((a, b) => {
@@ -1737,7 +1846,9 @@ function render(){
   drawKuiper();
   drawBelt();
   drawTrails();
+  drawRings(false);   /* mitad trasera de los anillos, tras el planeta */
   drawBodies();
+  drawRings(true);    /* mitad delantera, sobre el disco */
   drawScaleBar();
 
   /* HUD: fecha actual de la simulación, siempre visible */
@@ -2008,6 +2119,9 @@ document.getElementById('chk-kuiper').onchange = e => {
   showKuiper = e.target.checked;
 };
 
+document.getElementById('chk-rings').onchange = e => {
+  showRings = e.target.checked;
+};
 document.getElementById('chk-labels').onchange = e => {
   showLabels = e.target.checked;
 };
@@ -2119,6 +2233,18 @@ function locateBody(id){
   closeLocate();
 }
 
+function locateRing(id){
+  const sys = RINGS.find(r => r.id === id);
+  const b = byId[id];
+  if (!sys || !b) return;
+  showRings = true;
+  document.getElementById('chk-rings').checked = true;
+  const outerKm = sys.bands[sys.bands.length-1].r1;
+  focusOn(id, outerKm / AU_KM * 2.4);   // planeta + anillos llenan la vista
+  setFollow(id);
+  closeLocate();
+}
+
 function locateKuiper(){
   showKuiper = true;
   document.getElementById('chk-kuiper').checked = true;
@@ -2160,7 +2286,15 @@ function buildLocateList(){
     '<button class="loc-item kuiper" data-kuiper="1" ' +
     'data-search="cinturon de kuiper transneptunianos">' +
     '<span>🧊 Cinturón de Kuiper</span>' +
-    '<span class="sub">1 200 reales · encuadrar</span></button>';
+    '<span class="sub">1 200 reales · encuadrar</span></button>' +
+    RINGS.map(sys => {
+      const b = byId[sys.id];
+      const n = sys.parts.length.toLocaleString('es-ES');
+      return '<button class="loc-item belt" data-ring="' + sys.id + '" ' +
+        'data-search="anillos de ' + norm(b.name) + ' ring">' +
+        '<span>💍 Anillos de ' + b.name + '</span>' +
+        '<span class="sub">' + n + ' partículas · encuadrar</span></button>';
+    }).join('');
   for (const kind of order){
     const list = (groups[kind] || []).slice()
       .sort((a, b) => a.name.localeCompare(b.name, 'es'));
@@ -2188,7 +2322,8 @@ function buildLocateList(){
   locateList.innerHTML = html;
   locateList.querySelectorAll('.loc-item').forEach(el => {
     el.onclick = () => el.dataset.belt ? locateBelt()
-      : el.dataset.kuiper ? locateKuiper() : locateBody(el.dataset.id);
+      : el.dataset.kuiper ? locateKuiper()
+      : el.dataset.ring ? locateRing(el.dataset.ring) : locateBody(el.dataset.id);
   });
   filterLocate('');
 }
@@ -2199,7 +2334,7 @@ function filterLocate(q){
   locateList.querySelectorAll('.loc-item').forEach(el => {
     const hit = !q || (el.dataset.search || '').includes(q);
     el.style.display = hit ? '' : 'none';
-    if (hit && !el.dataset.belt && !el.dataset.kuiper) shown++;
+    if (hit && !el.dataset.belt && !el.dataset.kuiper && !el.dataset.ring) shown++;
   });
   locateList.querySelectorAll('.loc-group').forEach(g => {
     const any = [...locateList.querySelectorAll(

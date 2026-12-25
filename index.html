@@ -1374,7 +1374,7 @@ let running   = true;
 const BASE_PX_AU = 22;     // px por UA cuando zoom = 1
 const ZOOM_MIN = 0.03, ZOOM_MAX = 60000;
 
-const cam = { x:0, y:0, zoom:1, tilt:0 };
+const cam = { x:0, y:0, z:0, zoom:1, tilt:0 };   /* z: altura del centro seguido */
 let pxPerAU = BASE_PX_AU;
 let cosT = 1, sinT = 0;
 
@@ -1412,7 +1412,7 @@ function updateTrig(){
 function project(p){
   const dx = p.x - cam.x;
   const dy = p.y - cam.y;
-  const dz = p.z;
+  const dz = p.z - cam.z;   /* sin restar cam.z, al inclinar la vista el cuerpo seguido (con z≠0) salía de pantalla a gran zoom: parecía que el seguimiento se desactivaba */
   return {
     sx: W/2 + dx * pxPerAU,
     sy: H/2 + (dy*cosT - dz*sinT) * pxPerAU
@@ -1633,7 +1633,7 @@ function drawRings(front){
     if (p.sx < -outerPx-10 || p.sx > W+outerPx+10 ||
         p.sy < -outerPx-10 || p.sy > H+outerPx+10) continue;
     const scalePxPerKm = rPx / b.radius;
-    const depthP = (b.pos.y - cam.y)*sinT + b.pos.z*cosT;
+    const depthP = (b.pos.y - cam.y)*sinT + (b.pos.z - cam.z)*cosT;
     /* dirección al Sol (está en el origen) para la sombra del planeta */
     const dSun = Math.hypot(b.pos.x, b.pos.y, b.pos.z) || 1;
     const sunDir = { x:-b.pos.x/dSun, y:-b.pos.y/dSun, z:-b.pos.z/dSun };
@@ -1669,8 +1669,8 @@ function drawRings(front){
 function drawBodies(){
   /* Orden por profundidad aproximada */
   const order = bodies.slice().sort((a, b) => {
-    const da = (a.pos.y - cam.y)*sinT + a.pos.z*cosT;
-    const db = (b.pos.y - cam.y)*sinT + b.pos.z*cosT;
+    const da = (a.pos.y - cam.y)*sinT + (a.pos.z - cam.z)*cosT;
+    const db = (b.pos.y - cam.y)*sinT + (b.pos.z - cam.z)*cosT;
     return da - db;
   });
 
@@ -1840,6 +1840,7 @@ function render(){
   if (followId && byId[followId]){
     cam.x = byId[followId].pos.x;
     cam.y = byId[followId].pos.y;
+    cam.z = byId[followId].pos.z;   /* centrado también en altura: la inclinación no lo desplaza */
   }
 
   drawOrbits();
@@ -2154,6 +2155,7 @@ function focusOn(id, radiusAU, zoomHint){
   }
   cam.x = b.pos.x;
   cam.y = b.pos.y;
+  cam.z = b.pos.z;
   updateInfo();
 }
 
@@ -2163,20 +2165,20 @@ document.getElementById('btn-fit').onclick = () => {
      (~94 UA hoy), Gonggong (~90) y Sedna (~83) quedan FUERA de este
      encuadre en su posición actual; se ven alejando el zoom. */
   setZoom((Math.min(W, H) * 0.45 / 70) / BASE_PX_AU);
-  cam.x = 0; cam.y = 0;
+  cam.x = 0; cam.y = 0; cam.z = 0;
   setFollow(null);
 };
 
 document.getElementById('btn-tno').onclick = () => {
   /* 50 UA: cinturón de Kuiper (Plutón, Haumea, Makemake, Quaoar…) */
   setZoom((Math.min(W, H) * 0.45 / 50) / BASE_PX_AU);
-  cam.x = 0; cam.y = 0;
+  cam.x = 0; cam.y = 0; cam.z = 0;
   setFollow(null);
 };
 
 document.getElementById('btn-inner').onclick = () => {
   setZoom((Math.min(W, H) * 0.45 / 1.75) / BASE_PX_AU);
-  cam.x = 0; cam.y = 0;
+  cam.x = 0; cam.y = 0; cam.z = 0;
   setFollow(null);
 };
 
@@ -2252,7 +2254,7 @@ function locateKuiper(){
   selected = null; updateInfo();
   /* Encuadre ~52 UA: el anillo clásico (42–47.5 UA) llena la vista */
   setZoom((Math.min(W, H) * 0.45 / 52) / BASE_PX_AU);
-  cam.x = 0; cam.y = 0;
+  cam.x = 0; cam.y = 0; cam.z = 0;
   beltFramed = true;
   followLabel.innerHTML = '🎯 <b>Cinturón de Kuiper</b> · 1 200 reales';
   followChip.classList.add('open');
@@ -2266,7 +2268,7 @@ function locateBelt(){
   selected = null; updateInfo();
   /* Encuadre ~3.8 UA: el anillo del cinturón (2.2–3.2 UA) llena la vista */
   setZoom((Math.min(W, H) * 0.45 / 3.8) / BASE_PX_AU);
-  cam.x = 0; cam.y = 0;
+  cam.x = 0; cam.y = 0; cam.z = 0;
   beltFramed = true;
   followLabel.innerHTML = '🎯 <b>Cinturón de asteroides</b> · 1 500 reales';
   followChip.classList.add('open');

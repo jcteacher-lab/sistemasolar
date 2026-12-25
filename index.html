@@ -1419,6 +1419,19 @@ function project(p){
   };
 }
 
+/* Recentra la cámara en el cuerpo seguido, incluida su altura z.
+   Sin z, al inclinar la vista la proyección lo desplaza
+   -z·sin(inclinación)·pxPerAU: a gran zoom son miles de píxeles y
+   parece que el seguimiento se perdió. */
+function centerFollow(){
+  if (!followId || !byId[followId]) return false;
+  computePositions(simDays);
+  cam.x = byId[followId].pos.x;
+  cam.y = byId[followId].pos.y;
+  cam.z = byId[followId].pos.z;
+  return true;
+}
+
 function screenToWorld(sx, sy){
   const c = Math.max(cosT, 0.06);
   return {
@@ -1837,11 +1850,7 @@ function render(){
 
   computePositions(simDays);
 
-  if (followId && byId[followId]){
-    cam.x = byId[followId].pos.x;
-    cam.y = byId[followId].pos.y;
-    cam.z = byId[followId].pos.z;   /* centrado también en altura: la inclinación no lo desplaza */
-  }
+  centerFollow();   /* x/y/z: la inclinación no desplaza el cuerpo seguido */
 
   drawOrbits();
   drawKuiper();
@@ -2141,6 +2150,8 @@ document.getElementById('rng-tilt').oninput = e => {
   cam.tilt = parseFloat(e.target.value) * DEG;
   updateTrig();
   document.getElementById('lbl-tilt').textContent = e.target.value + '°';
+  centerFollow();   // no esperar al siguiente fotograma: se queda centrado
+  render();
 };
 
 /* Presets de cámara */

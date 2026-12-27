@@ -234,6 +234,7 @@
     <label class="chk"><input type="checkbox" id="chk-belt" checked> Cinturón de asteroides</label>
     <label class="chk"><input type="checkbox" id="chk-kuiper" checked> Cinturón de Kuiper</label>
     <label class="chk"><input type="checkbox" id="chk-rings" checked> Anillos planetarios</label>
+    <label class="chk"><input type="checkbox" id="chk-probes"> Sondas interestelares</label>
     <label class="chk"><input type="checkbox" id="chk-labels" checked> Etiquetas</label>
   </div>
 </div>
@@ -1380,6 +1381,8 @@ let cosT = 1, sinT = 0;
 
 let selected  = null;
 let followId  = null;
+let selectedProbe = null;   // sonda interestelar seleccionada (capa aparte)
+let followProbeId = null;
 
 let showPlanetOrbits = true;
 let showMoonOrbits   = true;
@@ -1424,6 +1427,13 @@ function project(p){
    -z·sin(inclinación)·pxPerAU: a gran zoom son miles de píxeles y
    parece que el seguimiento se perdió. */
 function centerFollow(){
+  if (followProbeId){
+    const pr = PROBES.find(q => q.id === followProbeId);
+    const pos = pr && probeState(pr, simDays);
+    if (!pos) return false;
+    cam.x = pos.x; cam.y = pos.y; cam.z = pos.z;
+    return true;
+  }
   if (!followId || !byId[followId]) return false;
   computePositions(simDays);
   cam.x = byId[followId].pos.x;
@@ -1679,6 +1689,96 @@ function drawRings(front){
   }
 }
 
+/* Sondas que salen del Sistema Solar: trayectorias reales NASA/JPL
+   Horizons (vectores heliocéntricos eclípticos J2000, centro 500@10),
+   muestreadas cada 10 días desde el día siguiente al lanzamiento
+   hasta dic 2026 y simplificadas con tolerancia de 0.005 UA para
+   conservar las curvas de asistencia gravitatoria sin inflar el
+   archivo. pts = [días desde J2000, x, y, z] en UA; vel = velocidad
+   Horizons del último punto (UA/día) para extrapolar fechas futuras.
+   Capa apagada por defecto: cerca de la Tierra las cinco trayectorias
+   se enciman con las órbitas planetarias. */
+const PROBES = [
+  { id:'pioneer10', name:'Pioneer 10', horizons:'-23', launch:'3 mar 1972', status:'Sin contacto desde 2003', color:'#ffd166', vel:[0.00070878,0.00679636,0.00034822], pts:[[-10164.5,-0.9545,0.27022,-0.00076],[-10154.5,-1.00768,0.0519,-0.00891],[-10144.5,-1.03203,-0.16794,-0.0168],[-10134.5,-1.02979,-0.38362,-0.02428],[-10124.5,-1.00463,-0.59086,-0.03122],[-10114.5,-0.96069,-0.78718,-0.03758],[-10104.5,-0.90189,-0.97144,-0.04337],[-10094.5,-0.83159,-1.14342,-0.0486],[-10084.5,-0.75255,-1.30347,-0.05333],[-10064.5,-0.5765,-1.59051,-0.06144],[-10054.5,-0.4825,-1.71907,-0.06492],[-10034.5,-0.28773,-1.95015,-0.07088],[-10024.5,-0.18835,-2.05408,-0.07344],[-10004.5,0.01195,-2.24173,-0.07784],[-9984.5,0.21221,-2.4058,-0.08142],[-9964.5,0.41075,-2.54966,-0.08431],[-9944.5,0.6065,-2.676,-0.08662],[-9914.5,0.89352,-2.83734,-0.08918],[-9894.5,1.07994,-2.92864,-0.09037],[-9864.5,1.35168,-3.04461,-0.0915],[-9834.5,1.61372,-3.13868,-0.09198],[-9804.5,1.86603,-3.21378,-0.09188],[-9774.5,2.10868,-3.27228,-0.09131],[-9744.5,2.34184,-3.31614,-0.09031],[-9704.5,2.63831,-3.35459,-0.08842],[-9654.5,2.98648,-3.3749,-0.08528],[-9604.5,3.31073,-3.36942,-0.08136],[-9534.5,3.72762,-3.33452,-0.0743],[-9524.5,3.78875,-3.34158,-0.07167],[-9504.5,3.97482,-3.13729,-0.05284],[-9474.5,4.22028,-2.83873,-0.03111],[-9444.5,4.45442,-2.53713,-0.00998],[-9384.5,4.89357,-1.92222,0.03169],[-9324.5,5.2955,-1.29463,0.07278],[-9294.5,5.48302,-0.97758,0.09309],[-9254.5,5.71975,-0.55278,0.1199],[-9184.5,6.09981,0.19292,0.16599],[-9114.5,6.4406,0.93721,0.21096],[-9034.5,6.78855,1.78153,0.26093],[-8944.5,7.1355,2.71956,0.3154],[-8844.5,7.47588,3.74459,0.3739],[-8744.5,7.77804,4.75064,0.43049],[-8634.5,8.07524,5.83583,0.49078],[-8514.5,8.36603,6.99556,0.55453],[-8384.5,8.64993,8.22596,0.62153],[-8234.5,8.946,9.61557,0.69658],[-8074.5,9.23277,11.06654,0.77438],[-7904.5,9.51188,12.5773,0.8549],[-7754.5,9.7408,13.8872,0.92439],[-7594.5,9.97049,15.26339,0.99713],[-7234.5,10.44549,18.29266,1.15645],[-6804.5,10.95881,21.81303,1.34056],[-6314.5,11.49588,25.72568,1.54419],[-5744.5,12.07658,30.17662,1.77514],[-5124.5,12.67013,34.92675,2.02043],[-4464.5,13.26758,39.90099,2.27668],[-3694.5,13.93079,45.61546,2.57081],[-1494.5,15.72967,61.56462,3.3907],[-694.5,16.36202,67.27506,3.68341],[65.5,16.94831,72.66676,3.95966],[3975.5,19.879,99.96788,5.35936],[5985.5,21.34082,113.81779,6.069],[8135.5,22.90736,128.53686,6.82237],[9845.5,24.12493,140.19374,7.41889]] },
+  { id:'pioneer11', name:'Pioneer 11', horizons:'-24', launch:'6 abr 1973', status:'Misión finalizada en 1995', color:'#f4a261', vel:[0.0023318,-0.00582995,0.0014038], pts:[[-9765.5,-0.95375,-0.30427,-0.00111],[-9755.5,-0.87504,-0.51392,-0.01302],[-9745.5,-0.77174,-0.70922,-0.0246],[-9735.5,-0.64865,-0.88648,-0.03556],[-9725.5,-0.51106,-1.04411,-0.04573],[-9715.5,-0.36378,-1.18221,-0.05504],[-9705.5,-0.21075,-1.30192,-0.06351],[-9695.5,-0.05495,-1.4049,-0.07115],[-9685.5,0.1015,-1.49298,-0.07805],[-9675.5,0.25709,-1.56792,-0.08425],[-9655.5,0.56204,-1.6846,-0.09487],[-9645.5,0.71031,-1.72902,-0.0994],[-9625.5,0.99713,-1.79532,-0.10716],[-9595.5,1.40207,-1.85031,-0.11614],[-9575.5,1.65546,-1.86421,-0.1207],[-9555.5,1.89627,-1.86386,-0.12435],[-9535.5,2.12518,-1.85177,-0.1272],[-9515.5,2.34291,-1.82992,-0.12939],[-9475.5,2.74746,-1.76275,-0.13208],[-9455.5,2.93548,-1.7197,-0.13273],[-9425.5,3.2012,-1.64571,-0.13295],[-9375.5,3.60461,-1.5022,-0.13167],[-9345.5,3.82586,-1.40725,-0.13012],[-9315.5,4.03224,-1.30693,-0.12805],[-9255.5,4.40436,-1.09428,-0.12256],[-9165.5,4.88081,-0.76564,-0.1109],[-9155.5,4.88551,-0.7117,-0.08678],[-9115.5,4.72985,-0.33551,0.01914],[-9075.5,4.56264,0.03924,0.11928],[-9025.5,4.32395,0.50632,0.2421],[-8985.5,4.10621,0.87661,0.33836],[-8945.5,3.86291,1.24119,0.43224],[-8905.5,3.59299,1.59699,0.52294],[-8865.5,3.29606,1.9406,0.60956],[-8835.5,3.05582,2.1881,0.67128],[-8795.5,2.71299,2.50152,0.74845],[-8765.5,2.44004,2.72221,0.80199],[-8735.5,2.15476,2.92906,0.85145],[-8695.5,1.75758,3.18143,0.91056],[-8665.5,1.44915,3.35202,0.94953],[-8625.5,1.02706,3.55361,0.99415],[-8585.5,0.59442,3.72354,1.02808],[-8545.5,0.15866,3.86562,1.05579],[-8525.5,-0.05986,3.92593,1.06671],[-8495.5,-0.38733,4.00353,1.07958],[-8445.5,-0.92945,4.10048,1.09232],[-8395.5,-1.46326,4.16042,1.09519],[-8345.5,-1.98561,4.18753,1.0894],[-8295.5,-2.49439,4.18588,1.07612],[-8235.5,-3.0853,4.15125,1.05179],[-8175.5,-3.6539,4.08645,1.01981],[-8105.5,-4.28896,3.9793,0.97461],[-8035.5,-4.89423,3.84437,0.92259],[-7965.5,-5.471,3.68694,0.86516],[-7885.5,-6.09729,3.48491,0.79431],[-7805.5,-6.69126,3.2644,0.71912],[-7715.5,-7.3239,2.99903,0.63072],[-7625.5,-7.92162,2.7193,0.53916],[-7525.5,-8.54885,2.39598,0.43463],[-7435.5,-9.08728,2.09861,0.33753],[-7425.5,-9.14875,2.05585,0.3329],[-7325.5,-9.26773,1.09311,0.61956],[-7235.5,-9.34617,0.23082,0.8706],[-7145.5,-9.39745,-0.63142,1.11863],[-7045.5,-9.42337,-1.58689,1.39026],[-6945.5,-9.4182,-2.53694,1.65716],[-6845.5,-9.38409,-3.4791,1.91888],[-6735.5,-9.31617,-4.50404,2.20048],[-6625.5,-9.21987,-5.51525,2.47534],[-6515.5,-9.09874,-6.51161,2.74352],[-6395.5,-8.94217,-7.58101,3.02869],[-6265.5,-8.7482,-8.71883,3.32936],[-6135.5,-8.53311,-9.83563,3.62201],[-5995.5,-8.28201,-11.01587,3.92893],[-5845.5,-7.99477,-12.25607,4.24915],[-5685.5,-7.6717,-13.55326,4.58185],[-5515.5,-7.31354,-14.90489,4.92643],[-5355.5,-6.965,-16.15487,5.24073],[-5185.5,-6.58584,-17.46035,5.57013],[-5005.5,-6.17629,-18.82033,5.91186],[-4815.5,-5.73702,-20.23349,6.26559],[-4615.5,-5.26877,-21.69882,6.63109],[-4395.5,-4.7485,-23.28727,7.02596],[-4165.5,-4.20027,-24.92474,7.4317],[-3925.5,-3.62474,-26.61106,7.8483],[-3395.5,-2.34517,-30.26643,8.74749],[-2805.5,-0.91194,-34.24437,9.72133],[-2165.5,0.64851,-38.47157,10.75247],[-1445.5,2.40582,-43.13707,11.88798],[-565.5,4.5469,-48.73364,13.24849],[634.5,7.44151,-56.22912,15.06715],[1594.5,9.74447,-62.14752,16.49863],[2544.5,12.02162,-67.94562,17.89881],[4994.5,17.85327,-82.66269,21.45352],[6074.5,20.40375,-89.08239,23.00075],[9854.5,29.28521,-111.26406,28.34856]] },
+  { id:'voyager1', name:'Voyager 1', horizons:'-31', launch:'5 sep 1977', status:'En contacto · espacio interestelar', color:'#4fd1ff', vel:[-0.00119495,-0.00786126,0.00567799], pts:[[-8152.5,0.96793,-0.2821,0.00017],[-8142.5,1.02043,-0.05932,0.00431],[-8132.5,1.04489,0.16515,0.00832],[-8122.5,1.04335,0.38562,0.01213],[-8112.5,1.01943,0.59794,0.01568],[-8102.5,0.97721,0.79966,0.01895],[-8092.5,0.92059,0.9897,0.02195],[-8082.5,0.85288,1.16794,0.02468],[-8072.5,0.77678,1.33478,0.02717],[-8062.5,0.69441,1.49091,0.02944],[-8042.5,0.51697,1.77425,0.03341],[-8032.5,0.4241,1.90306,0.03516],[-8012.5,0.23382,2.13853,0.03824],[-7992.5,0.04063,2.34851,0.04086],[-7972.5,-0.15301,2.53699,0.04311],[-7952.5,-0.3456,2.70715,0.04504],[-7932.5,-0.53621,2.86152,0.04672],[-7902.5,-0.81723,3.06787,0.04881],[-7872.5,-1.0915,3.24863,0.0505],[-7842.5,-1.3586,3.40791,0.05185],[-7802.5,-1.70339,3.5922,0.05322],[-7762.5,-2.03541,3.74958,0.05417],[-7722.5,-2.35511,3.88446,0.05479],[-7682.5,-2.66306,4.00049,0.0551],[-7612.5,-3.17698,4.17435,0.05486],[-7602.5,-3.2879,4.16956,0.05814],[-7572.5,-3.6555,3.97843,0.07627],[-7532.5,-4.12713,3.71566,0.09952],[-7482.5,-4.69793,3.37372,0.12801],[-7422.5,-5.35785,2.94701,0.16144],[-7362.5,-5.99216,2.50669,0.19407],[-7302.5,-6.60282,2.05666,0.22593],[-7232.5,-7.28825,1.52342,0.26216],[-7162.5,-7.94792,0.98475,0.29746],[-7082.5,-8.67452,0.36574,0.33677],[-6992.5,-9.4644,-0.33252,0.37997],[-6982.5,-9.52612,-0.42427,0.42726],[-6902.5,-9.80939,-1.19375,0.98609],[-6812.5,-10.10429,-2.05556,1.61052],[-6712.5,-10.40672,-3.00784,2.30004],[-6622.5,-10.65919,-3.85923,2.91622],[-6522.5,-10.92094,-4.79839,3.59568],[-6422.5,-11.16577,-5.73015,4.26958],[-6312.5,-11.4186,-6.74659,5.00458],[-6192.5,-11.67793,-7.84565,5.79919],[-6072.5,-11.92296,-8.9351,6.58675],[-5942.5,-12.17504,-10.10524,7.43261],[-5792.5,-12.45172,-11.44348,8.39997],[-5472.5,-13.00326,-14.26113,10.4369],[-5092.5,-13.61043,-17.55298,12.81708],[-4622.5,-14.31582,-21.56238,15.71649],[-4062.5,-15.11527,-26.2741,19.1232],[-3432.5,-15.97979,-31.51456,22.90973],[-2742.5,-16.8958,-37.20062,27.01544],[-2152.5,-17.6593,-42.027,30.49982],[-1462.5,-18.53535,-47.63568,34.5507],[717.5,-21.25675,-65.1739,47.22973],[1797.5,-22.58744,-73.80833,53.46389],[5907.5,-27.55655,-106.4112,77.01622],[8057.5,-30.11616,-123.36628,89.26502],[9847.5,-32.25625,-137.43777,99.43813]] },
+  { id:'voyager2', name:'Voyager 2', horizons:'-32', launch:'20 ago 1977', status:'En contacto · espacio interestelar', color:'#80ed99', vel:[0.00242774,-0.00539437,-0.00653528], pts:[[-8168.5,0.85983,-0.53189,0.00069],[-8158.5,0.94853,-0.32586,0.01942],[-8148.5,1.00961,-0.11041,0.03756],[-8138.5,1.04244,0.1082,0.05465],[-8128.5,1.04872,0.32416,0.07036],[-8118.5,1.03172,0.53304,0.08452],[-8108.5,0.99539,0.73209,0.09711],[-8098.5,0.94355,0.91986,0.10821],[-8088.5,0.87958,1.0959,0.11792],[-8078.5,0.80629,1.2604,0.12638],[-8068.5,0.7259,1.4139,0.13374],[-8048.5,0.55052,1.69073,0.14564],[-8038.5,0.45797,1.81555,0.1504],[-8018.5,0.26732,2.04152,0.15798],[-7998.5,0.07294,2.23998,0.16342],[-7978.5,-0.12229,2.41502,0.16715],[-7958.5,-0.31657,2.56994,0.16949],[-7938.5,-0.50873,2.70743,0.17066],[-7918.5,-0.69806,2.82965,0.17088],[-7888.5,-0.97576,2.98822,0.1697],[-7868.5,-1.15632,3.07948,0.16809],[-7838.5,-1.41998,3.19758,0.16464],[-7808.5,-1.67485,3.29589,0.16016],[-7778.5,-1.92095,3.37692,0.15483],[-7748.5,-2.15836,3.44274,0.14878],[-7718.5,-2.38724,3.49505,0.14212],[-7688.5,-2.60777,3.53527,0.13495],[-7648.5,-2.88915,3.57221,0.1247],[-7618.5,-3.09096,3.58879,0.11656],[-7578.5,-3.3481,3.59799,0.10516],[-7498.5,-3.82398,3.58568,0.08013],[-7478.5,-3.96249,3.5891,0.07399],[-7448.5,-4.26701,3.40218,0.09062],[-7408.5,-4.63922,3.14515,0.111],[-7368.5,-4.99485,2.88027,0.13076],[-7328.5,-5.33651,2.60851,0.15007],[-7288.5,-5.66524,2.331,0.16896],[-7238.5,-6.05905,1.97757,0.19203],[-7198.5,-6.36119,1.69072,0.21006],[-7148.5,-6.72373,1.32832,0.23207],[-7098.5,-7.07056,0.96289,0.25354],[-7038.5,-7.46761,0.52186,0.2786],[-6978.5,-7.84553,0.07949,0.30293],[-6918.5,-8.20606,-0.3631,0.3266],[-6838.5,-8.66254,-0.95211,0.35718],[-6758.5,-9.09489,-1.53869,0.38677],[-6708.5,-9.3569,-1.90448,0.40494],[-6698.5,-9.38567,-2.00206,0.40636],[-6628.5,-9.23044,-2.81214,0.39098],[-6548.5,-9.03555,-3.72742,0.37288],[-6468.5,-8.82238,-4.63447,0.35405],[-6388.5,-8.59228,-5.53235,0.33456],[-6308.5,-8.34689,-6.42025,0.31447],[-6218.5,-8.05465,-7.40652,0.29127],[-6128.5,-7.74757,-8.3791,0.26754],[-6038.5,-7.42792,-9.33806,0.24337],[-5938.5,-7.06043,-10.38798,0.21612],[-5838.5,-6.68233,-11.42224,0.18855],[-5728.5,-6.25654,-12.54295,0.15795],[-5618.5,-5.82257,-13.64718,0.12713],[-5488.5,-5.30155,-14.93279,0.09055],[-5358.5,-4.77387,-16.1995,0.05384],[-5198.5,-4.11782,-17.73539,0.0086],[-5088.5,-3.65942,-18.77886,-0.02168],[-4818.5,-1.66429,-21.09305,0.08068],[-4518.5,0.55614,-23.60821,0.19423],[-4178.5,3.07063,-26.40228,0.32253],[-3788.5,5.94737,-29.5498,0.46901],[-3778.5,6.0081,-29.62635,0.45176],[-3398.5,7.01848,-31.98486,-2.14897],[-2988.5,8.09993,-34.48691,-4.95163],[-2538.5,9.27829,-37.19066,-8.02155],[-2048.5,10.55281,-40.0922,-11.35532],[-1538.5,11.87084,-43.07223,-14.81448],[-978.5,13.30801,-46.30488,-18.60025],[-368.5,14.86059,-49.78793,-22.70978],[341.5,16.65114,-53.80496,-27.47572],[1211.5,18.82884,-58.68999,-33.29309],[2041.5,20.89938,-63.31931,-38.82282],[2821.5,22.84195,-67.64233,-44.00384],[3651.5,24.90221,-72.21396,-49.50234],[5931.5,30.50931,-84.68411,-64.54204],[6881.5,32.84161,-89.85468,-70.78584],[8261.5,36.22312,-97.32698,-79.83638],[9851.5,40.08934,-105.90669,-90.23923]] },
+  { id:'newhorizons', name:'New Horizons', horizons:'-98', launch:'19 ene 2006', status:'En contacto · cinturón de Kuiper', color:'#c77dff', vel:[0.00306413,-0.00720873,0.00028368], pts:[[2210.5,-0.48869,0.85408,1e-05],[2220.5,-0.69488,0.71912,0.0037],[2230.5,-0.88067,0.56298,0.00733],[2240.5,-1.04387,0.39221,0.01077],[2250.5,-1.18493,0.21294,0.01399],[2260.5,-1.30594,0.02993,0.01697],[2270.5,-1.4096,-0.15357,0.01972],[2280.5,-1.49861,-0.33556,0.02228],[2300.5,-1.64182,-0.69082,0.02686],[2320.5,-1.75025,-1.03188,0.03087],[2340.5,-1.83372,-1.35849,0.03445],[2360.5,-1.89877,-1.67159,0.03768],[2390.5,-1.97114,-2.11876,0.04202],[2420.5,-2.02158,-2.54261,0.0459],[2450.5,-2.05618,-2.94669,0.04943],[2480.5,-2.07892,-3.33387,0.05266],[2520.5,-2.0954,-3.82777,0.05663],[2610.5,-2.09576,-4.86835,0.06463],[2620.5,-2.08281,-4.99441,0.06771],[2640.5,-2.02637,-5.24338,0.07619],[2720.5,-1.78382,-6.19681,0.10913],[2820.5,-1.46205,-7.32524,0.14911],[2930.5,-1.09577,-8.50565,0.19189],[3050.5,-0.68883,-9.73784,0.23731],[3210.5,-0.14147,-11.31212,0.29619],[3400.5,0.50947,-13.10472,0.3641],[3620.5,1.26002,-15.10268,0.44059],[3870.5,2.10622,-17.29747,0.52533],[4160.5,3.07787,-19.76794,0.62135],[4500.5,4.20395,-22.58692,0.73151],[4890.5,5.48029,-25.74343,0.85534],[5330.5,6.9041,-29.23024,0.99252],[5810.5,8.44238,-32.96505,1.14],[6760.5,11.47713,-40.19669,1.42268],[7550.5,13.97222,-46.09073,1.65376],[9850.5,21.09542,-62.85994,2.31351]] },
+];
+let showProbes = false;
+
+function probeState(pr, t){
+  const pts = pr.pts;
+  if (t < pts[0][0]) return null;              // aún no salía
+  const last = pts[pts.length - 1];
+  if (t >= last[0]){                           // extrapolación lineal
+    const dt = t - last[0];
+    return { x:last[1] + pr.vel[0]*dt, y:last[2] + pr.vel[1]*dt,
+             z:last[3] + pr.vel[2]*dt,
+             vx:pr.vel[0], vy:pr.vel[1], vz:pr.vel[2] };
+  }
+  let lo = 0, hi = pts.length - 1;
+  while (hi - lo > 1){
+    const mid = (lo + hi) >> 1;
+    if (pts[mid][0] <= t) lo = mid; else hi = mid;
+  }
+  const a = pts[lo], b = pts[hi], f = (t - a[0]) / (b[0] - a[0]);
+  return { x:a[1] + (b[1]-a[1])*f, y:a[2] + (b[2]-a[2])*f,
+           z:a[3] + (b[3]-a[3])*f,
+           vx:(b[1]-a[1])/(b[0]-a[0]), vy:(b[2]-a[2])/(b[0]-a[0]),
+           vz:(b[3]-a[3])/(b[0]-a[0]) };
+}
+
+function drawProbeTrajectories(){
+  if (!showProbes) return;
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  for (const pr of PROBES){
+    const cur = probeState(pr, simDays);
+    if (!cur) continue;
+    ctx.beginPath();
+    let started = false;
+    for (const q of pr.pts){
+      if (q[0] > simDays) break;
+      const p = project({ x:q[1], y:q[2], z:q[3] });
+      if (!started){ ctx.moveTo(p.sx, p.sy); started = true; }
+      else ctx.lineTo(p.sx, p.sy);
+    }
+    const pc = project(cur);
+    if (started) ctx.lineTo(pc.sx, pc.sy);
+    ctx.strokeStyle = hexA(pr.color, pr === selectedProbe ? 0.95 : 0.62);
+    ctx.lineWidth = pr === selectedProbe ? 2.2 : 1.4;
+    ctx.stroke();
+  }
+}
+
+function drawProbeMarkers(){
+  if (!showProbes) return;
+  for (const pr of PROBES){
+    const cur = probeState(pr, simDays);
+    if (!cur) continue;
+    const p = project(cur);
+    if (p.sx < -80 || p.sx > W + 80 || p.sy < -80 || p.sy > H + 80) continue;
+    const sel = pr === selectedProbe;
+    const r = sel ? 6 : 4.5;
+    ctx.beginPath();                            // rombo: objeto artificial
+    ctx.moveTo(p.sx, p.sy - r); ctx.lineTo(p.sx + r, p.sy);
+    ctx.lineTo(p.sx, p.sy + r); ctx.lineTo(p.sx - r, p.sy);
+    ctx.closePath();
+    ctx.fillStyle = pr.color; ctx.fill();
+    ctx.strokeStyle = sel ? '#ffffff' : 'rgba(0,0,0,.55)';
+    ctx.lineWidth = sel ? 1.6 : 1; ctx.stroke();
+    /* Etiqueta solo al acercar (o si está seleccionada): en la vista
+       general las trayectorias se enciman cerca de la Tierra. */
+    if (showLabels && (sel || pxPerAU > 25)){
+      ctx.font = sel ? 'bold 12px ui-monospace, monospace'
+                     : '11px ui-monospace, monospace';
+      ctx.fillStyle = pr.color;
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText('🛰 ' + pr.name, p.sx + r + 6, p.sy);
+    }
+  }
+}
+
 function drawBodies(){
   /* Orden por profundidad aproximada */
   const order = bodies.slice().sort((a, b) => {
@@ -1856,9 +1956,11 @@ function render(){
   drawKuiper();
   drawBelt();
   drawTrails();
+  drawProbeTrajectories();
   drawRings(false);   /* mitad trasera de los anillos, tras el planeta */
   drawBodies();
   drawRings(true);    /* mitad delantera, sobre el disco */
+  drawProbeMarkers();
   drawScaleBar();
 
   /* HUD: fecha actual de la simulación, siempre visible */
@@ -1921,6 +2023,22 @@ function row(k, v){
 const infoEl = document.getElementById('info');
 
 function updateInfo(){
+  if (selectedProbe){
+    const pr = selectedProbe, st = probeState(pr, simDays);
+    if (!st){ infoEl.style.display = 'none'; return; }
+    infoEl.style.display = 'block';
+    const rAU = Math.hypot(st.x, st.y, st.z);
+    const vKms = Math.hypot(st.vx, st.vy, st.vz) * AU_KM / 86400;
+    let html = `<div class="ttl">🛰 ${pr.name}</div>` +
+      `<div class="sub">Sonda interestelar · ${pr.status}</div>`;
+    html += row('Lanzamiento', pr.launch);
+    html += row('Distancia al Sol', `${nf(rAU, 2)} UA\n${fmtKm(rAU * AU_KM)}`);
+    html += row('Velocidad heliocéntrica', `${nf(vKms, 2)} km/s`);
+    html += row('Trayectoria', 'NASA/JPL Horizons ' + pr.horizons +
+      '\ndesde el día siguiente al lanzamiento');
+    infoEl.innerHTML = html;
+    return;
+  }
   if (!selected){ infoEl.style.display = 'none'; return; }
   infoEl.style.display = 'block';
 
@@ -1977,7 +2095,7 @@ canvas.addEventListener('mousemove', e => {
   lastX = e.clientX; lastY = e.clientY;
   if (Math.abs(dx) + Math.abs(dy) > 2) moved = true;
 
-  if (followId) setFollow(null);   // arrastrar = dejar de seguir
+  if (followId || followProbeId) setFollow(null);   // arrastrar = dejar de seguir
 
   const c = Math.max(cosT, 0.06);
   cam.x -= dx / pxPerAU;
@@ -2019,7 +2137,7 @@ canvas.addEventListener('touchmove', e => {
     const dy = e.touches[0].clientY - lastY;
     lastX = e.touches[0].clientX; lastY = e.touches[0].clientY;
     if (Math.abs(dx) + Math.abs(dy) > 2) touchMoved = true;
-    if (followId) setFollow(null);
+    if (followId || followProbeId) setFollow(null);
     const c = Math.max(cosT, 0.06);
     cam.x -= dx / pxPerAU;
     cam.y -= dy / (pxPerAU * c);
@@ -2041,6 +2159,19 @@ canvas.addEventListener('wheel', e => {
 
 /* Picking */
 function pick(sx, sy){
+  if (showProbes){
+    let bestProbe = null, bestProbeD = 16;
+    for (const pr of PROBES){
+      const st = probeState(pr, simDays);
+      if (!st) continue;
+      const p = project(st);
+      const d = Math.hypot(p.sx - sx, p.sy - sy);
+      if (d < bestProbeD){ bestProbeD = d; bestProbe = pr; }
+    }
+    if (bestProbe){
+      selectedProbe = bestProbe; selected = null; updateInfo(); return;
+    }
+  }
   let best = null, bestScore = Infinity;
   for (const b of bodies){
     const p = project(b.pos);
@@ -2054,6 +2185,7 @@ function pick(sx, sy){
     }
   }
   selected = best;
+  if (best) selectedProbe = null;
   updateInfo();
 }
 
@@ -2067,7 +2199,7 @@ window.addEventListener('keydown', e => {
     if (locateEl.classList.contains('open')) closeLocate();
     else if (dateEl.classList.contains('open')) closeDate();
     else if (compareEl.classList.contains('open')) closeCompare();
-    else { selected = null; setFollow(null); updateInfo(); }
+    else { selected = null; selectedProbe = null; setFollow(null); updateInfo(); }
   }
   if (e.key === 'l' || e.key === 'L') openLocate();
   if (e.key === 'f' || e.key === 'F') openDate();
@@ -2132,12 +2264,17 @@ document.getElementById('chk-kuiper').onchange = e => {
 document.getElementById('chk-rings').onchange = e => {
   showRings = e.target.checked;
 };
+document.getElementById('chk-probes').onchange = e => {
+  showProbes = e.target.checked;
+  if (!showProbes && followProbeId) setFollow(null);
+};
 document.getElementById('chk-labels').onchange = e => {
   showLabels = e.target.checked;
 };
 
 document.getElementById('chk-follow').onchange = e => {
-  setFollow(e.target.checked && selected ? selected.id : null);
+  if (e.target.checked && selectedProbe) setFollowProbe(selectedProbe.id);
+  else setFollow(e.target.checked && selected ? selected.id : null);
 };
 
 document.getElementById('rng-speed').oninput = e => {
@@ -2217,8 +2354,20 @@ let beltFramed = false;   // chip visible por encuadrar el cinturón
 
 const norm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
+function setFollowProbe(id){
+  const pr = PROBES.find(q => q.id === id);
+  if (!pr) return;
+  followId = null;
+  followProbeId = id;
+  beltFramed = false;
+  document.getElementById('chk-follow').checked = true;
+  followLabel.innerHTML = '🎯 Siguiendo: <b>🛰 ' + pr.name + '</b>';
+  followChip.classList.add('open');
+}
+
 function setFollow(id){
   followId = id;
+  followProbeId = null;
   beltFramed = false;
   document.getElementById('chk-follow').checked = !!id;
   if (id && byId[id]){
@@ -2255,6 +2404,22 @@ function locateRing(id){
   const outerKm = sys.bands[sys.bands.length-1].r1;
   focusOn(id, outerKm / AU_KM * 2.4);   // planeta + anillos llenan la vista
   setFollow(id);
+  closeLocate();
+}
+
+function locateProbe(id){
+  const pr = PROBES.find(q => q.id === id);
+  const st = pr && probeState(pr, simDays);
+  if (!pr || !st) return;
+  showProbes = true;
+  document.getElementById('chk-probes').checked = true;
+  selectedProbe = pr; selected = null;
+  const rAU = Math.hypot(st.x, st.y, st.z);
+  const frame = Math.min(Math.max(rAU * 0.09, 5), 18);
+  setZoom((Math.min(W, H) * 0.4 / frame) / BASE_PX_AU);
+  cam.x = st.x; cam.y = st.y; cam.z = st.z;
+  setFollowProbe(id);
+  updateInfo();
   closeLocate();
 }
 
@@ -2307,6 +2472,14 @@ function buildLocateList(){
         'data-search="anillos de ' + norm(b.name) + ' ring">' +
         '<span>💍 Anillos de ' + b.name + '</span>' +
         '<span class="sub">' + n + ' partículas · encuadrar</span></button>';
+    }).join('') +
+    PROBES.map(pr => {
+      const st = probeState(pr, simDays);
+      const rAU = st ? Math.hypot(st.x, st.y, st.z) : 0;
+      return '<button class="loc-item belt" data-probe="' + pr.id + '" ' +
+        'data-search="sonda interestelar ' + norm(pr.name) + ' spacecraft">' +
+        '<span>🛰 ' + pr.name + '</span>' +
+        '<span class="sub">' + rAU.toFixed(1) + ' UA del Sol · seguir</span></button>';
     }).join('');
   for (const kind of order){
     const list = (groups[kind] || []).slice()
@@ -2336,7 +2509,8 @@ function buildLocateList(){
   locateList.querySelectorAll('.loc-item').forEach(el => {
     el.onclick = () => el.dataset.belt ? locateBelt()
       : el.dataset.kuiper ? locateKuiper()
-      : el.dataset.ring ? locateRing(el.dataset.ring) : locateBody(el.dataset.id);
+      : el.dataset.ring ? locateRing(el.dataset.ring)
+      : el.dataset.probe ? locateProbe(el.dataset.probe) : locateBody(el.dataset.id);
   });
   filterLocate('');
 }
@@ -2347,7 +2521,7 @@ function filterLocate(q){
   locateList.querySelectorAll('.loc-item').forEach(el => {
     const hit = !q || (el.dataset.search || '').includes(q);
     el.style.display = hit ? '' : 'none';
-    if (hit && !el.dataset.belt && !el.dataset.kuiper && !el.dataset.ring) shown++;
+    if (hit && !el.dataset.belt && !el.dataset.kuiper && !el.dataset.ring && !el.dataset.probe) shown++;
   });
   locateList.querySelectorAll('.loc-group').forEach(g => {
     const any = [...locateList.querySelectorAll(
@@ -2357,7 +2531,7 @@ function filterLocate(q){
   });
   locateCount.textContent = q
     ? shown + ' astro(s) coinciden · clic para centrar y seguir'
-    : bodies.length + ' astros + 2 cinturones · clic para centrar y seguir';
+    : bodies.length + ' astros + 2 cinturones + 5 sondas · clic para centrar y seguir';
 }
 
 function openLocate(){
@@ -2375,9 +2549,9 @@ document.getElementById('locate-close').onclick = closeLocate;
 locateSearch.oninput = e => filterLocate(e.target.value);
 locateSearch.onkeydown = e => {
   if (e.key === 'Enter'){   // Enter = primer resultado visible
-    const first = [...locateList.querySelectorAll('.loc-item[data-id]')]
+    const first = [...locateList.querySelectorAll('.loc-item')]
       .find(el => el.style.display !== 'none');
-    if (first) locateBody(first.dataset.id);
+    if (first) first.click();
   }
 };
 document.getElementById('btn-unfollow').onclick = () => setFollow(null);
